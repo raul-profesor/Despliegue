@@ -1,0 +1,49 @@
+[Unit]
+Description=Records de atletismo (Flask + Gunicorn)
+After=network.target
+
+[Service]
+Type=simple
+User={{ flask_user }}
+Group={{ service_group }}
+
+WorkingDirectory={{ apps_base_dir }}/atletismo
+
+Environment="PATH={{ apps_base_dir }}/atletismo/.venv/bin"
+EnvironmentFile=-{{ apps_base_dir }}/atletismo/.env
+
+ExecStart={{ apps_base_dir }}/atletismo/.venv/bin/gunicorn \
+    --workers {{ flask_apps[1].workers }} \
+    --bind unix:/run/{{ flask_apps[1].runtime_dir }}/{{ flask_apps[1].socket_name }} \
+    --umask 0007 \
+    --access-logfile - \
+    --error-logfile - \
+    --timeout 30 \
+    --graceful-timeout 30 \
+    {{ flask_apps[1].wsgi_entry }}
+
+ExecReload=/bin/kill -s HUP $MAINPID
+
+Restart=always
+RestartSec=5
+KillSignal=SIGQUIT
+TimeoutStopSec=30
+
+RuntimeDirectory={{ flask_apps[1].runtime_dir }}
+RuntimeDirectoryMode=0755
+
+ControlSocket=none
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

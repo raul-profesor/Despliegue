@@ -1,0 +1,132 @@
+---
+- name: Crear usuario de servicio flask
+  ansible.builtin.user:
+    name: "{{ flask_user }}"
+    system: yes
+    home: "{{ flask_home }}"
+    shell: /usr/sbin/nologin
+    create_home: yes
+    user_group: yes
+
+- name: Agregar www-data al grupo flask
+  ansible.builtin.user:
+    name: www-data
+    groups: "{{ flask_user }}"
+    append: yes
+
+- name: Crear estructura de directorios para las aplicaciones
+  ansible.builtin.file:
+    path: "{{ apps_base_dir }}/{{ item.name }}"
+    state: directory
+    owner: "{{ flask_user }}"
+    group: "{{ flask_user }}"
+    mode: '0755'
+  loop: "{{ flask_apps }}"
+
+- name: Instalar uv
+  ansible.builtin.shell:
+    cmd: "curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR={{ uv_install_dir }} sh"
+    creates: "{{ uv_install_dir }}/uv"
+
+- name: Crear archivos de la aplicacion PoC
+  ansible.builtin.template:
+    src: "{{ item.template }}"
+    dest: "{{ apps_base_dir }}/mi_app/{{ item.dest }}"
+    owner: "{{ flask_user }}"
+    group: "{{ flask_user }}"
+    mode: '0644'
+  loop:
+    - { template: application.py.j2, dest: application.py }
+    - { template: wsgi.py.j2, dest: wsgi.py }
+
+- name: Clonar repositorio de atletismo
+  ansible.builtin.git:
+    repo: "{{ flask_apps[1].repo_url }}"
+    dest: "{{ apps_base_dir }}/atletismo"
+    version: main
+  become_user: "{{ flask_user }}"
+
+- name: Crear entorno virtual e instalar dependencias de mi_app
+  ansible.builtin.shell:
+    cmd: |
+      cd {{ apps_base_dir }}/mi_app
+      {{ uv_install_dir }}/uv venv --python {{ flask_apps[0].python_version }}
+      {{ uv_install_dir }}/uv pip install flask gunicorn
+    creates: "{{ apps_base_dir }}/mi_app/.venv/bin/gunicorn"
+  become_user: "{{ flask_user }}"
+
+- name: Crear entorno virtual e instalar dependencias de atletismo
+  ansible.builtin.shell:
+    cmd: |
+      cd {{ apps_base_dir }}/atletismo
+      {{ uv_install_dir }}/uv venv --python {{ flask_apps[1].python_version }}
+      env VIRTUAL_ENV="{{ apps_base_dir }}/atletismo/.venv" {{ uv_install_dir }}/uv pip install -r requirements.txt
+      env VIRTUAL_ENV="{{ apps_base_dir }}/atletismo/.venv" {{ uv_install_dir }}/uv pip install --upgrade 'gunicorn>=27'
+    creates: "{{ apps_base_dir }}/atletismo/.venv/bin/gunicorn"
+  become_user: "{{ flask_user }}"
+
+- name: Crear archivo .env para mi_app
+  ansible.builtin.template:
+    src: dotenv.j2
+    dest: "{{ apps_base_dir }}/mi_app/.env"
+    owner: "{{ flask_user }}"
+    group: "{{ flask_user }}"
+    mode: '0640'
+
+- name: Crear archivo .env para atletismo
+  ansible.builtin.template:
+    src: dotenv.j2
+    dest: "{{ apps_base_dir }}/atletismo/.env"
+    owner: "{{ flask_user }}"
+    group: "{{ flask_user }}"
+    mode: '0640'
+
+- name: Crear unidades de servicio systemd
+  ansible.builtin.template:
+    src: "{{ item.service_name }}.service.j2"
+    dest: "/etc/systemd/system/{{ item.service_name }}.service"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ flask_apps }}"
+  notify: Recargar systemd
+
+- name: Habilitar e iniciar servicios Flask
+  ansible.builtin.systemd:
+    name: "{{ item.service_name }}"
+    enabled: yes
+    state: started
+  loop: "{{ flask_apps }}"
+
+- name: Crear sitios disponibles de Nginx
+  ansible.builtin.template:
+    src: "nginx-{{ item.service_name }}.j2"
+    dest: "/etc/nginx/sites-available/{{ item.service_name }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ flask_apps }}"
+
+- name: Habilitar sitios de Nginx
+  ansible.builtin.file:
+    src: "/etc/nginx/sites-available/{{ item.service_name }}"
+    dest: "/etc/nginx/sites-enabled/{{ item.service_name }}"
+    state: link
+  loop: "{{ flask_apps }}"
+  notify: Reiniciar nginx
+
+- name: Eliminar sitio por defecto de Nginx
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reiniciar nginx
+
+- name: Verificar configuracion de Nginx
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Asegurar que Nginx esta iniciado
+  ansible.builtin.systemd:
+    name: nginx
+    state: started
+    enabled: yes

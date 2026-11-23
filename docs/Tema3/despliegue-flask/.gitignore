@@ -1,0 +1,12 @@
+# Terraform
+**/.terraform/
+**/terraform.tfvars
+**/*.tfstate
+**/*.tfstate.*
+**/.terraform.lock.hcl
+
+# Ansible
+**/*.retry
+
+# Claves SSH
+*.pem

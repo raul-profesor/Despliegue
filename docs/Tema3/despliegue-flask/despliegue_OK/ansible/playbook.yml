@@ -1,0 +1,13 @@
+---
+- name: Despliegue correcto de las aplicaciones Flask
+  hosts: flask
+  become: yes
+  gather_facts: no
+  pre_tasks:
+    - name: Esperar a que la instancia este disponible
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+    - name: Recopilar hechos
+      ansible.builtin.setup:
+  roles:
+    - flask_app

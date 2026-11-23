@@ -1,0 +1,29 @@
+---
+flask_user: flask
+flask_home: /opt/flask
+apps_base_dir: "{{ flask_home }}/apps"
+uv_install_dir: /usr/local/bin
+service_group: flask
+
+flask_apps:
+  - name: mi_app
+    service_name: flask-app
+    runtime_dir: flask-app
+    socket_name: mi_app.sock
+    domain: flask-app.local
+    static_path: "{{ apps_base_dir }}/mi_app/static/"
+    wsgi_entry: wsgi:app
+    source_type: files
+    python_version: "3.12"
+    workers: 4
+  - name: atletismo
+    service_name: flask-atletismo
+    runtime_dir: flask-atletismo
+    socket_name: atletismo.sock
+    domain: atletismo.local
+    static_path: "{{ apps_base_dir }}/atletismo/app/static/"
+    wsgi_entry: wsgi:app
+    source_type: git
+    repo_url: https://github.com/raul-profesor/atletismo-records
+    python_version: "3.12"
+    workers: 4
