@@ -18,6 +18,7 @@ nav:
           - Tema4/dns.md
       - Prácticas:
           - "Tema4/P4.*.md"
+          - "Tema4/troubleshooting_dns.md"
   - Tema 5:
       - Teoría:
           - Tema5/apuntes_git.md 
