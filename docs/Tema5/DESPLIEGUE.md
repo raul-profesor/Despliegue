@@ -76,6 +76,9 @@ ls -l README.md ENUNCIADO.md DESPLIEGUE.md
 
 Deja abierta la guia y consulta `ENUNCIADO.md` antes de ejecutar cada incidente. No ejecutes un binario sin haber leido primero el incidente correspondiente.
 
+!!!warning "Aviso"
+    Estas guías son los documentos de despliegue y el posterior enunciado que estás leyendo ahora mismo.
+
 ## 5. Publicar el proyecto principal en tu GitHub
 
 Vuelve a la rama `main`:
