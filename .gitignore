@@ -31,3 +31,10 @@ Thumbs.db
 *~
 .idea/
 .vscode/
+
+# --- Material privado de las practicas de Git ---
+# Los payloads contienen el codigo que introduce los fallos de los
+# incidentes. No deben publicarse nunca.
+docs/Tema5/herramientas/payloads/
+docs/Tema5/material-alumno/binarios/
+docs/Tema5/material-alumno/plantilla/
