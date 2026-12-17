@@ -38,6 +38,9 @@ nav:
         #   - Tema5/referencias.md
       - Prácticas:
           - "Tema5/ejercicios_git_alumno.md"
+          - Ejercicios de troubleshooting:
+            - "Tema5/DESPLIEGUE.md"
+            - "Tema5/ENUNCIADO.md"
   - Tema 6:
       - Teoría:
           - Tema6/index_docker.md
