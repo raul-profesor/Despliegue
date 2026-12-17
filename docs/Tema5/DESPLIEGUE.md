@@ -52,8 +52,8 @@ Abre una terminal y situate en el directorio donde quieras guardar el laboratori
 
 ```bash
 cd ~
-git clone https://github.com/raul-profesor/Lab_troubleshooting_Git.git
-cd Lab_troubleshooting_Git
+git clone https://github.com/raul-profesor/Lab_git_troubleshooting.git
+cd Lab_git_troubleshooting
 ```
 
 Comprueba que el directorio contiene el repositorio:
