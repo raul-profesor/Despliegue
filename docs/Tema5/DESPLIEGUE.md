@@ -52,8 +52,8 @@ Abre una terminal y situate en el directorio donde quieras guardar el laboratori
 
 ```bash
 cd ~
-git clone https://github.com/raul-profesor/Ejercicios_troubleshooting_Git.git
-cd Ejercicios_troubleshooting_Git
+git clone https://github.com/raul-profesor/Lab_troubleshooting_Git.git
+cd Lab_troubleshooting_Git
 ```
 
 Comprueba que el directorio contiene el repositorio:
@@ -64,20 +64,11 @@ git status
 
 La rama activa al clonar puede ser `main`. A partir de aqui, usa siempre esta carpeta para trabajar.
 
-## 4. Leer el material desde `main`
+## 4. Leer los documentos de despliegue y el enunciado
 
-Permaneces en `main`. La rama principal ya contiene el proyecto, las instrucciones y los ejecutables.
+Completa la preparación del escenario de acuerdo a este documento donde se explica dicho despliegue.
 
-Comprueba que tienes estos archivos:
-
-```bash
-ls -l README.md ENUNCIADO.md DESPLIEGUE.md
-```
-
-Deja abierta la guia y consulta `ENUNCIADO.md` antes de ejecutar cada incidente. No ejecutes un binario sin haber leido primero el incidente correspondiente.
-
-!!!warning "Aviso"
-    Estas guías son los documentos de despliegue y el posterior enunciado que estás leyendo ahora mismo.
+Tras completarlo, puedes empezar con las prácticas de troubleshooting siguiendo el enunciado de la siguiente sección.
 
 ## 5. Publicar el proyecto principal en tu GitHub
 
