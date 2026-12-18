@@ -1,6 +1,6 @@
 # Introducción
 
-Bienvenido. Este capítulo explica **qué es Podman**, qué problema resuelve y qué vocabulary necesitas para moverte con soltura. No hace falta que sepas nada de contenedores: empezaremos desde cero.
+Bienvenido. Este capítulo explica **qué es Podman**, qué problema resuelve y qué vocabulario necesitas para moverte con soltura. No hace falta que sepas nada de contenedores: empezaremos desde cero.
 
 ## ¿Por qué existen los contenedores?
 
@@ -17,7 +17,11 @@ El problema de Ana y Luis no es su código. Es que **cada máquina tiene su prop
 Una **máquina virtual (VM)** es como un ordenador completo dentro de tu ordenador. El software de virtualización (VirtualBox, VMware, KVM...) reserva una parte de tu CPU y tu RAM para crear un "ordenador" que tiene su propio sistema operativo completo.
 
 Es una solución muy buena y muy usada. Pero tiene un coste alto:
+!!! tip "La regla del 90 %"
+    El 90 % de tus comandos de Docker funcionan **exactamente igual** en Podman:
 
+| Docker | Podman | ¿Funciona igual? |
+|--|--|--|
 * Cada VM necesita **su propio kernel** completo.
 * Cada VM consume **gigabytes** de RAM.
 * Arrancar una VM tarda **minutos**.
@@ -27,7 +31,7 @@ Es una solución muy buena y muy usada. Pero tiene un coste alto:
 
 Un **contenedor** es una forma de ejecutar un proceso aislado que **comparte el kernel del sistema anfitrión**.
 
-![Contenedores frente a máquinas virtuales](./../img/podman/contenedor-vs-vm.png)
+![Contenedores frente a máquinas virtuales](../../img/podman/contenedor-vs-vm.png)
 
 La diferencia clave:
 
@@ -48,7 +52,7 @@ La diferencia clave:
 
 **Podman** es un motor de contenedores de código abierto, mantenido por el proyecto *containers* (Red Hat, IBM, y otros). Está escrito en Go y su objetivo es ofrecer las mismas capacidades que Docker, pero con una filosofía diferente.
 
-![Arquitectura de Docker frente a Podman](./../img/podman/docker-vs-podman-arquitectura.png)
+![Arquitectura de Docker frente a Podman](../../img/podman/docker-vs-podman-arquitectura.png)
 
 ### Las dos diferencias que lo definen
 
@@ -67,7 +71,7 @@ Esto tiene dos consecuencias enormes:
 
 Cuando ejecutas un contenedor con Docker, el proceso dentro del contenedor es `root` en el host. Con Podman, el proceso se ejecuta con **tus propios permisos**.
 
-![Mapeo de UIDs en modo rootless](./../img/podman/rootless-uid-mapping.png)
+![Mapeo de UIDs en modo rootless](../../img/podman/rootless-uid-mapping.png)
 
 El diagrama explica la idea: dentro del contenedor el proceso principal es `root` (UID 0), pero en el host ese `root` **eres tú**, con tu UID real (por ejemplo, 1000). El resto de UIDs del contenedor se mapean a un rango de UIDs "subordinados" reservados para ti.
 
@@ -120,7 +124,7 @@ Una **instancia en ejecución** de una imagen. Es un proceso (o varios) aislado 
 
 Si la imagen es el disco y el contenedor es el ordenador encendido, la analogía te servirá durante todo el curso.
 
-![Flujo de ejecución de podman run](./../img/podman/podman-run-flujo.png)
+![Flujo de ejecución de podman run](../../img/podman/podman-run-flujo.png)
 
 Este diagrama es **clave**: te muestra exactamente qué pasa cuando escribes `podman run`. Repásalo las veces que haga falta.
 
@@ -136,7 +140,7 @@ Un sitio **fuera del ciclo de vida del contenedor** donde se guardan los datos. 
 
 Piensa: el contenedor es el proceso, el volumen es el disco duro. Puedes tirar el proceso y volver a instalarlo sin perder los datos.
 
-![Tipos de almacenamiento en contenedores](./../img/podman/volumenes-tipos.png)
+![Tipos de almacenamiento en contenedores](../../img/podman/volumenes-tipos.png)
 
 ### Red (*network*)
 
@@ -211,7 +215,7 @@ Verás el proceso con el UID de tu usuario, en la lista normal de procesos del s
 
 ## Docker o Podman: ¿cuál elijo?
 
-![Tabla comparativa de Podman y Docker](./../img/podman/podman-vs-docker-tabla.png)
+![Tabla comparativa de Podman y Docker](../../img/podman/podman-vs-docker-tabla.png)
 
 Respuesta corta: **usa Docker si ya lo conoces y tu empresa lo usa; usa Podman si empiezas de cero o quieres desplegar en un servidor Linux.**
 

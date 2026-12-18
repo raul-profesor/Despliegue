@@ -43,16 +43,16 @@ nav:
             - "Tema5/ENUNCIADO.md"
   - Tema 6:
       - Teoría:
-          - Tema6/index_docker.md
-          - Tema6/introduction.md
-          - Tema6/installation.md
-          - Tema6/images.md
-          - Tema6/containers.md
-          - Tema6/data.md
-          - Tema6/wordpress.md
-          - Tema6/docker-compose.md
-          - Tema6/dockerfile.md
-          - Tema6/tips.md
+          - Tema6/podman/*.md
+        #   - Tema6/introduction.md
+        #   - Tema6/installation.md
+        #   - Tema6/images.md
+        #   - Tema6/containers.md
+        #   - Tema6/data.md
+        #   - Tema6/wordpress.md
+        #   - Tema6/docker-compose.md
+        #   - Tema6/dockerfile.md
+        #   - Tema6/tips.md
       - Prácticas:
           - "Tema6/P6.*.md"
   - Tema 7:
