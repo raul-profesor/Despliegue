@@ -6,7 +6,7 @@ title: 'Práctica 6.1 - Dockerización del despliegue de una aplicación con Nod
 
 ## Introducción
 
-En este caso vamos a Dockerizar la aplicación que ya desplegamos en la [práctica 3.2](P3.2-NodeJS-Express.md).
+En este caso vamos a Dockerizar la aplicación que ya desplegamos en la [práctica 3.2](../Tema3/P3.2.nueva.md).
 
 ### ¿Por qué *dockerizar*?
 

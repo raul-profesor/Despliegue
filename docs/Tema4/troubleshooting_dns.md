@@ -4,23 +4,23 @@
 
 ## Índice
 
-- [Qué hay montado](#1-qué-hay-montado)
-- [Cómo desplegar este escenario](#2-cómo-desplegar-este-escenario)
-- [Primeros pasos: conectar y recoger los datos](#3-primeros-pasos-conectar-y-recoger-los-datos)
-- [Objetivo del laboratorio: directa **e** inversa](#4-objetivo-del-laboratorio-directa-e-inversa)
-- [Consultar con `dig` y con `nslookup`](#5-consultar-con-dig-y-con-nslookup)
-- [Consultas sin recursión (`+norecurse`)](#6-consultas-sin-recursión-norecurse)
-- [El nombre y el alias: ambos tienen que funcionar](#7-el-nombre-y-el-alias-ambos-tienen-que-funcionar)
-- [Recargar las zonas con `rndc`](#8-recargar-las-zonas-con-rndc)
-- [Comprobar la sintaxis y el estado de BIND](#9-comprobar-la-sintaxis-y-el-estado-de-bind)
-- [`$ORIGIN`: qué pasa si el fichero de zona no lo lleva](#10-origin-qué-pasa-si-el-fichero-de-zona-no-lo-lleva)
-- [Configurar el DNS de un cliente en Linux](#11-configurar-el-dns-de-un-cliente-en-linux)
-- [Reglas de la práctica](#12-reglas-de-la-práctica)
+- [Qué hay montado](#que-hay-montado)
+- [Cómo desplegar este escenario](#como-desplegar-este-escenario)
+- [Primeros pasos: conectar y recoger los datos](#primeros-pasos-conectar-y-recoger-los-datos)
+- [Objetivo del laboratorio: directa **e** inversa](#objetivo-del-laboratorio-directa-e-inversa)
+- [Consultar con `dig` y con `nslookup`](#consultar-con-dig-y-con-nslookup)
+- [Consultas sin recursión (`+norecurse`)](#consultas-sin-recursion-norecurse)
+- [El nombre y el alias: ambos tienen que funcionar](#el-nombre-y-el-alias-ambos-tienen-que-funcionar)
+- [Recargar las zonas con `rndc`](#recargar-las-zonas-con-rndc)
+- [Comprobar la sintaxis y el estado de BIND](#comprobar-la-sintaxis-y-el-estado-de-bind)
+- [`$ORIGIN`: qué pasa si el fichero de zona no lo lleva](#origin-que-pasa-si-el-fichero-de-zona-no-lo-lleva)
+- [Configurar el DNS de un cliente en Linux](#configurar-el-dns-de-un-cliente-en-linux)
+- [Reglas de la práctica](#reglas-de-la-practica)
 - [Referencias](#referencias)
 
 ---
 
-## 1. Qué hay montado
+## 1. Qué hay montado {#que-hay-montado}
 
 En una VPC de AWS hay **tres máquinas** y una aplicación web:
 
@@ -51,7 +51,7 @@ flowchart LR
   Puedes consultar el nombre de dominio con el que estamos trabajando en los archivos de zona correspondiente.
 
 
-## 2. Cómo desplegar este escenario
+## 2. Cómo desplegar este escenario {#como-desplegar-este-escenario}
 
 El escenario lo desplegais **un solo comando**, tal y como hemos venido haciendo hasta ahora: `make deploy`.
 
@@ -132,7 +132,7 @@ make clean             # Borra solo los ficheros locales (no toca AWS)
 | `named-checkzone` falla con la zona inversa | La zona no corresponde a la subred real | Ajusta `network_cidr` en `environments/dns-lab.tfvars` |
 | `InsufficientInstanceCapacity` | Capacidad agotada en la región | Cambia `instance_type` o de región |
 
-## 3. Primeros pasos: conectar y recoger los datos
+## 3. Primeros pasos: conectar y recoger los datos {#primeros-pasos-conectar-y-recoger-los-datos}
 
 ### 3.1 Conectar por SSH al cliente Linux
 
@@ -177,7 +177,7 @@ curl -sS -m 5 -o /dev/null -w "%{http_code}\n" http://172.31.42.21/
 
 ---
 
-## 4. Objetivo del laboratorio: directa **e** inversa
+## 4. Objetivo del laboratorio: directa **e** inversa {#objetivo-del-laboratorio-directa-e-inversa}
 
 **El objetivo es que las dos resoluciones funcionen, no solo una.**
 
@@ -236,7 +236,7 @@ Cuando corrijas una incidencia, **verifica las dos**. Si has tocado la zona
 directa, comprueba que la inversa sigue funcionando; y al revés.
 
 
-## 5. Consultar con `dig` y con `nslookup`
+## 5. Consultar con `dig` y con `nslookup` {#consultar-con-dig-y-con-nslookup}
 
 Son las dos herramientas que tienes en el cliente (las instala el rol
 `client_linux`: `dnsutils` y `bind9-host`). **No son equivalentes**: `dig` es
@@ -380,7 +380,7 @@ Si las dos primeras líneas **no coinciden**, el problema **no está en BIND9**.
 
 ---
 
-## 6. Consultas sin recursión (`+norecurse`)
+## 6. Consultas sin recursión (`+norecurse`) {#consultas-sin-recursion-norecurse}
 
 Por defecto, `dig` **envía la consulta con el bit `rd` (recursion desired)**
 activado: le pide al servidor que, si no tiene la respuesta en caché, la
@@ -424,7 +424,7 @@ host -t CNAME web.dominio.daw 172.31.39.155
 
 ---
 
-## 7. El nombre y el alias: ambos tienen que funcionar
+## 7. El nombre y el alias: ambos tienen que funcionar {#el-nombre-y-el-alias-ambos-tienen-que-funcionar}
 
 La zona directa define **dos nombres** para el servidor web:
 
@@ -475,7 +475,7 @@ del destino. Si el `CNAME` está mal escrito, verás:
    # ;; EDE: 0 (Other): (max. restarts reached)
    ```
 
-## 8. Recargar las zonas con `rndc`
+## 8. Recargar las zonas con `rndc` {#recargar-las-zonas-con-rndc}
 
 `rndc` (*remote name daemon control*) es la utilidad que permite **controlar
 el servidor BIND9 en caliente**, sin reiniciar el servicio: recargar la
@@ -554,7 +554,7 @@ script de arranque de Debian ejecuta `rndc reload` por debajo. Y
 > te dice **exactamente** dónde falla. Un `restart` sobre una configuración
 > rota no arregla nada, y te hace perder el diagnóstico.
 
-## 9. Comprobar la sintaxis y el estado de BIND
+## 9. Comprobar la sintaxis y el estado de BIND {#comprobar-la-sintaxis-y-el-estado-de-bind}
 
 Son las **cuatro** comprobaciones que tienes que hacer, y cada una dice algo
 distinto. La más importante: **`named-checkconf` NO comprueba que el fichero de
@@ -676,7 +676,7 @@ arranca pero **no acepta consultas remotas**: nadie de la red te va a
 contestar, aunque el servicio esté "activo". Es uno de los puntos de la
 incidencia DNS-007.
 
-## 10. `$ORIGIN`: qué pasa si el fichero de zona no lo lleva
+## 10. `$ORIGIN`: qué pasa si el fichero de zona no lo lleva {#origin-que-pasa-si-el-fichero-de-zona-no-lo-lleva}
 
 ### 10.1 Qué es `$ORIGIN`
 
@@ -795,7 +795,7 @@ $ORIGIN ojo.example.com.;
 
 ---
 
-## 11. Configurar el DNS de un cliente en Linux
+## 11. Configurar el DNS de un cliente en Linux {#configurar-el-dns-de-un-cliente-en-linux}
 
 ### 11.1 Dónde se configura
 
@@ -885,7 +885,7 @@ El `@IP` **sustituye** al resolver del sistema: la consulta va directa al
 servidor y no pasa por `/etc/hosts` ni por `/etc/resolv.conf`.
 
 
-## 12. Reglas de la práctica
+## 12. Reglas de la práctica {#reglas-de-la-practica}
 
 - **No uses atajos.** Si el DNS no funciona, la solución **no** es añadir una
   entrada a `/etc/hosts` ni a la configuración del sistema. Eso falsea el

@@ -2,24 +2,24 @@
 
 ## Tabla de Contenidos
 
-1. [¿Qué es Terraform y por qué existe?](#qué-es-terraform-y-por-qué-existe)
+1. [¿Qué es Terraform y por qué existe?](#que-es-terraform-y-por-que-existe)
 2. [El problema que resuelve](#el-problema-que-resuelve)
 3. [Conceptos fundamentales](#conceptos-fundamentales)
 4. [El lenguaje HCL](#el-lenguaje-hcl)
 5. [Providers: los drivers de terraform](#providers-los-drivers-de-terraform)
-6. [Resources: los bloques de construcción](#resources-los-bloques-de-construcción)
+6. [Resources: los bloques de construcción](#resources-los-bloques-de-construccion)
 7. [Variables: parametrizando configuraciones](#variables-parametrizando-configuraciones)
-8. [Outputs: exponiendo información](#outputs-exponiendo-información)
+8. [Outputs: exponiendo información](#outputs-exponiendo-informacion)
 9. [Data Sources: consultando recursos existentes](#data-sources-consultando-recursos-existentes)
-10. [State: el corazón de Terraform](#state-el-corazón-de-terraform)
-11. [El flujo de trabajo básico](#el-flujo-de-trabajo-básico)
-12. [Primeros pasos prácticos](#primeros-pasos-prácticos)
+10. [State: el corazón de Terraform](#state-el-corazon-de-terraform)
+11. [El flujo de trabajo básico](#el-flujo-de-trabajo-basico)
+12. [Primeros pasos prácticos](#primeros-pasos-practicos)
 13. [Estructura de un proyecto Terraform](#estructura-de-un-proyecto-terraform)
-14. [Módulos: reutilizando código](#módulos-reutilizando-código)
-15. [Workspaces: múltiples entornos](#workspaces-múltiples-entornos)
-16. [Buenas prácticas](#buenas-prácticas)
-17. [Errores comunes y cómo evitarlos](#errores-comunes-y-cómo-evitarlos)
-18. [Glosario de términos](#glosario-de-términos)
+14. [Módulos: reutilizando código](#modulos-reutilizando-codigo)
+15. [Workspaces: múltiples entornos](#workspaces-multiples-entornos)
+16. [Buenas prácticas](#buenas-practicas)
+17. [Errores comunes y cómo evitarlos](#errores-comunes-y-como-evitarlos)
+18. [Glosario de términos](#glosario-de-terminos)
 
 ---
 
@@ -1885,7 +1885,7 @@ lifecycle {
 
 ---
 
-## Glosario de términos
+## Glosario de términos {#glosario-de-terminos}
 
 | Término | Definición |
 |---------|------------|

@@ -2,28 +2,28 @@
 
 ## Tabla de Contenidos
 
-1. [¿Qué es la nube?](#qué-es-la-nube)
-2. [¿Qué es AWS?](#qué-es-aws)
-3. [AWS Academy: qué es y cómo acceder](#aws-academy-qué-es-y-cómo-acceder)
+1. [¿Qué es la nube?](#que-es-la-nube)
+2. [¿Qué es AWS?](#que-es-aws)
+3. [AWS Academy: qué es y cómo acceder](#aws-academy-que-es-y-como-acceder)
 4. [Conceptos fundamentales de AWS](#conceptos-fundamentales-de-aws)
-5. [El panel de AWS: la consola de gestión](#el-panel-de-aws-la-consola-de-gestión)
+5. [El panel de AWS: la consola de gestión](#el-panel-de-aws-la-consola-de-gestion)
 6. [Regiones y zonas de disponibilidad](#regiones-y-zonas-de-disponibilidad)
 7. [Servicios esenciales de AWS](#servicios-esenciales-de-aws)
 8. [Amazon EC2: Tu primer servidor en la nube](#amazon-ec2-tu-primer-servidor-en-la-nube)
 9. [Tipos de instancias EC2](#tipos-de-instancias-ec2)
 10. [Creando tu primera instancia EC2](#creando-tu-primera-instancia-ec2)
 11. [Grupos de seguridad: el firewall de AWS](#grupos-de-seguridad-el-firewall-de-aws)
-12. [Conectándose a EC2 mediante SSH](#conectándose-a-ec2-mediante-ssh)
-13. [Gestión de claves SSH](#gestión-de-claves-ssh)
+12. [Conectándose a EC2 mediante SSH](#conectandose-a-ec2-mediante-ssh)
+13. [Gestión de claves SSH](#gestion-de-claves-ssh)
 14. [Almacenamiento: EBS y S3](#almacenamiento-ebs-y-s3)
-15. [Redes básicas: VPC simplificado](#redes-básicas-vpc-simplificado)
-16. [Costes y economía de AWS](#costes-y-economía-de-aws)
-17. [Buenas prácticas de seguridad](#buenas-prácticas-de-seguridad)
-18. [Glosario de términos AWS](#glosario-de-términos-aws)
+15. [Redes básicas: VPC simplificado](#redes-basicas-vpc-simplificado)
+16. [Costes y economía de AWS](#costes-y-economia-de-aws)
+17. [Buenas prácticas de seguridad](#buenas-practicas-de-seguridad)
+18. [Glosario de términos AWS](#glosario-de-terminos-aws)
 
 ---
 
-## ¿Qué es la nube?
+## ¿Qué es la nube? {#que-es-la-nube}
 
 Antes de entender qué es AWS, necesitamos comprender qué significa "la nube" en el contexto de la informática. El término "nube" es una metáfora que se usa ampliamente, pero ¿qué significa realmente?
 
@@ -88,7 +88,7 @@ Para estudiantes aprendiendo, el modelo on-demand es ideal porque puedes experim
 
 ---
 
-## ¿Qué es AWS?
+## ¿Qué es AWS? {#que-es-aws}
 
 Amazon Web Services (AWS) es la subsidiaria de Amazon que proporciona una plataforma de computación en la nube pública. Lanzada oficialmente en 2002 como un conjunto de servicios web internos de Amazon, AWS se convirtió en una subsidiaria separada en 2003 y ha crecido hasta convertirse en el mayor proveedor de servicios de nube del mundo.
 
@@ -126,7 +126,7 @@ Para aprender, cualquier proveedor es válido. AWS es el más extendido en la in
 
 ---
 
-## AWS Academy: qué es y cómo acceder
+## AWS Academy: qué es y cómo acceder {#aws-academy-que-es-y-como-acceder}
 
 AWS Academy es un programa educativo de Amazon diseñado para instituciones académicas. Proporciona a estudiantes acceso gratuito a recursos de aprendizaje de AWS, laboratorios prácticos, y lo más importante: créditos gratuitos de AWS para práctica y experimentación.
 
@@ -236,7 +236,7 @@ En AWS, casi todo lo que creas es un "recurso". Una instancia EC2 es un recurso.
 
 ---
 
-## El panel de AWS: la consola de gestión
+## El panel de AWS: la consola de gestión {#el-panel-de-aws-la-consola-de-gestion}
 
 La Consola de Gestión de AWS es la interfaz web que te permite interactuar con todos los servicios de AWS. Aunque puede parecer abrumadora al principio, tiene una estructura relativamente sencilla una vez que la entiendes.
 
@@ -1572,7 +1572,7 @@ Si necesitas guardar contraseñas, API keys, tokens:
 
 ---
 
-## Glosario de términos AWS
+## Glosario de términos AWS {#glosario-de-terminos-aws}
 
 | Término | Definición |
 |---------|------------|
