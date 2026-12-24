@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Incidentes de Git — Taller de la oficina</title>
+<style>
+  :root {
+    --ink: #1b1b22;
+    --paper: #f4efe2;
+    --paper-2: #e8dfc9;
+    --line: #b9ac8e;
+    --green: #2f6b46;
+    --green-dark: #1e4a30;
+    --red: #9c3b32;
+    --blue: #2b4f77;
+    --gold: #b8862f;
+    --shadow: rgba(20, 18, 12, .35);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #17161c;
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* El juego se ajusta a la ventana: sin scroll y sin margenes muertos. */
+  #app {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px 10px;
+  }
+
+  header.top {
+    text-align: center;
+    padding: 4px 0 8px;
+    position: relative;
+    flex: 0 0 auto;
+  }
+
+  header.top h1 {
+    margin: 0;
+    font-size: clamp(20px, 4.5vw, 30px);
+    letter-spacing: .5px;
+    color: var(--gold);
+    text-shadow: 0 2px 0 #000;
+  }
+
+  header.top p {
+    margin: 6px 0 0;
+    color: #b9b2a3;
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  /* ---------- Pantalla de mapa ---------- */
+
+  #map {
+    position: relative;
+    background: #0f0e13;
+    border: 2px solid #3a3529;
+    border-radius: 6px;
+    box-shadow: 0 10px 30px var(--shadow);
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #canvas {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    touch-action: none;
+  }
+
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #201e26;
+    border-top: 2px solid #3a3529;
+    color: #cfc7b6;
+    font-size: 13px;
+    flex: 0 0 auto;
+  }
+
+  .hud b { color: var(--gold); }
+
+  .hud .destacado {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .keys {
+    margin: 8px 0 0;
+    color: #8d8778;
+    font-size: 12.5px;
+    text-align: center;
+    line-height: 1.6;
+    flex: 0 0 auto;
+  }
+
+  /* Boton de pantalla completa */
+  #btnFull {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    background: #2a2833;
+    border: 2px solid #45413a;
+    border-radius: 8px;
+    color: #ded6c4;
+    font-size: 16px;
+    line-height: 1;
+    padding: 6px 9px;
+    cursor: pointer;
+  }
+
+  #btnFull:hover { background: #3b3846; }
+
+  @media (max-height: 640px) {
+    body { overflow: auto; }
+    #app { min-height: 100vh; }
+    #canvas { height: auto; }
+    .keys { display: none; }
+  }
+
+  .keys kbd {
+    background: #262430;
+    border: 1px solid #45413a;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: #ded6c4;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+  }
+
+  /* ---------- Controles táctiles ---------- */
+
+  #touch { display: none; }
+
+  @media (hover: none) and (pointer: coarse) {
+    #touch { display: block; }
+  }
+
+  #pad {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 62px);
+    grid-template-rows: repeat(2, 62px);
+    gap: 6px;
+    justify-content: center;
+  }
+
+  #pad button {
+    background: #2a2833;
+    border: 2px solid #45413a;
+    border-radius: 8px;
+    color: #ded6c4;
+    font-size: 20px;
+    line-height: 1;
+    touch-action: manipulation;
+  }
+
+  #pad button:active { background: #3b3846; }
+  #pad .up    { grid-area: 1 / 2; }
+  #pad .left  { grid-area: 2 / 1; }
+  #pad .down  { grid-area: 2 / 2; }
+  #pad .right { grid-area: 2 / 3; }
+  #pad .act   { grid-area: 1 / 3; background: #6d5a24; border-color: #97792f; color: #ffe9ab; font-size: 13px; }
+
+  /* ---------- Diálogo ---------- */
+
+  #dialogue {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 9, 13, .82);
+    z-index: 20;
+    padding: 16px;
+  }
+
+  #dialogue.open { display: flex; align-items: center; justify-content: center; }
+
+  .box {
+    background: var(--paper);
+    border: 3px solid #4a4130;
+    border-radius: 4px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .6);
+    max-width: 720px;
+    width: 100%;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .box header {
+    background: var(--blue);
+    color: #f0e6c8;
+    padding: 10px 14px;
+    border-bottom: 2px solid #1b3350;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+  }
+
+  .box header .tag {
+    font-size: 11.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #a9c3e0;
+  }
+
+  .box .body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    font-size: 15.5px;
+    line-height: 1.62;
+    background:
+      repeating-linear-gradient(transparent 0 27px, rgba(0,0,0,.045) 27px 28px),
+      var(--paper);
+  }
+
+  .box .body p { margin: 0 0 .85em; }
+
+  .box .body h3 {
+    margin: 1.2em 0 .4em;
+    font-size: 16px;
+    color: var(--green-dark);
+    border-left: 4px solid var(--green);
+    padding-left: 8px;
+  }
+
+  .box .body h3:first-child { margin-top: 0; }
+
+  .box .body ul, .box .body ol { margin: .3em 0 .9em; padding-left: 1.35em; }
+  .box .body li { margin-bottom: .35em; }
+
+  .box .body pre {
+    background: #22212a;
+    color: #d8e6c8;
+    border-left: 4px solid var(--gold);
+    padding: 10px 12px;
+    overflow-x: auto;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    border-radius: 2px;
+  }
+
+  .box .body code {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: .88em;
+    background: rgba(0,0,0,.07);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  .box .body blockquote {
+    margin: .6em 0;
+    padding: .5em .9em;
+    background: var(--paper-2);
+    border-left: 4px solid var(--gold);
+    font-style: italic;
+  }
+
+  .box .body strong { color: #7a2b22; }
+
+  .box .body .warn {
+    background: #f6e3d4;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--red);
+    padding: .6em .9em;
+  }
+
+  .box .body .hint {
+    background: #e3ecdf;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--green);
+    padding: .6em .9em;
+  }
+
+  .box footer {
+    border-top: 2px solid #4a4130;
+    background: var(--paper-2);
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .box footer .count { font-size: 12.5px; color: #6b6252; }
+
+  .box footer button {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 6px 16px;
+    border: 2px solid #4a4130;
+    border-radius: 4px;
+    background: var(--green);
+    color: #f4efdd;
+    cursor: pointer;
+  }
+
+  .box footer button:hover { background: var(--green-dark); }
+  .box footer button:disabled { opacity: .5; cursor: default; }
+
+  .box footer button.ghost {
+    background: transparent;
+    color: #4a4130;
+  }
+
+  /* ---------- Pantalla final ---------- */
+
+  #final {
+    display: none;
+    margin-top: 18px;
+    background: var(--paper);
+    border: 3px solid #4a4130;
+    border-radius: 4px;
+    padding: 18px 20px;
+    box-shadow: 0 10px 30px var(--shadow);
+  }
+
+  #final.open { display: block; }
+  #final h2 { margin: 0 0 .6em; color: var(--green-dark); font-size: 20px; }
+  #final ul { margin: .4em 0 0; padding-left: 1.2em; }
+  #final li { margin-bottom: .3em; }
+
+  .credits {
+    margin-top: 22px;
+    color: #7e7768;
+    font-size: 12.5px;
+    text-align: center;
+    line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button id="btnFull" type="button" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+    <h1>Incidentes de Git</h1>
+    <p>Taller de la oficina · los nueve incidentes, uno por misión</p>
+  </header>
+
+  <div id="map">
+    <canvas id="canvas" width="896" height="608"></canvas>
+    <div class="hud">
+      <span><b id="hudZone">Recepción</b></span>
+      <span>Incidentes completados: <b id="hudDone">0</b>/9</span>
+      <span><b id="hudHint">Busca a alguien con quien hablar</b></span>
+    </div>
+  </div>
+
+  <div id="touch">
+    <div id="pad">
+      <button class="up"    data-dir="up"    aria-label="Arriba">▲</button>
+      <button class="act"   id="btnAct"      aria-label="Hablar">Hablar</button>
+      <button class="left"  data-dir="left"  aria-label="Izquierda">◀</button>
+      <button class="down"  data-dir="down"  aria-label="Abajo">▼</button>
+      <button class="right" data-dir="right" aria-label="Derecha">▶</button>
+    </div>
+  </div>
+
+  <p class="keys">
+    Mover: <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> o <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ·
+    Hablar: <kbd>Espacio</kbd> o <kbd>Enter</kbd> · Cerrar diálogo: <kbd>Esc</kbd>
+  </p>
+
+  <div id="final">
+    <h2>Turno terminado</h2>
+    <p>Has leído los nueve incidentes. En el aula virtual tienes el enunciado completo con el contexto de cada uno, el objetivo y las tres entregas.</p>
+    <ul id="finalList"></ul>
+  </div>
+
+  <p class="credits">
+    Minijuego de lectura. El texto de los diálogos es el del enunciado del taller.<br>
+    Sin respuestas que elegir, sin simulaciones: solo la lectura.
+  </p>
+</div>
+
+<div id="dialogue">
+  <div class="box">
+    <header>
+      <span id="dlgTitle">Diálogo</span>
+      <span class="tag" id="dlgTag">Incidente</span>
+    </header>
+    <div class="body" id="dlgBody"></div>
+    <footer>
+      <span class="count" id="dlgCount"></span>
+      <span>
+        <button class="ghost" id="dlgClose">Cerrar</button>
+        <button id="dlgNext">Continuar</button>
+      </span>
+    </footer>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   Los nueve incidentes.
+   El texto es el del enunciado del taller. Se divide en páginas para
+   poder avanzar con el botón, pero el contenido no se altera.
+   ===================================================================== */
+
+const INTRODUCCION = [
+  {
+    h: "Incidentes de Git",
+    c: `<p>En este taller vas a trabajar con un repositorio que ya tiene historial, ramas
+    y etiquetas. No vas a crear nada desde cero: vas a <strong>arreglar</strong> lo que se ha
+    roto.</p>
+    <p>Cada Incidente empieza con un <strong>sistema que falla</strong>. Tu trabajo es hacer tres
+    cosas, en este orden:</p>
+    <ol>
+      <li><strong>Diagnosticar.</strong> Averiguar qué está mal y <strong>demostrarlo</strong> con una orden.</li>
+      <li><strong>Resolver.</strong> Devolver el repositorio a un estado correcto.</li>
+      <li><strong>Justificar.</strong> Explicar por qué la solución rápida que se te ocurre
+      primero <strong>no</strong> es aceptable en este caso.</li>
+    </ol>`
+  },
+  {
+    h: "Antes de empezar",
+    c: `<div class="warn"><p>Necesitas tu propia cuenta de GitHub y un repositorio vacío llamado
+    <code>mi-tienda</code>. El montaje está explicado en el <code>README.md</code>.</p></div>`
+  }
+];
+
+const INCIDENTES = [
+  {
+    num: 1,
+    titulo: "El trabajo a medias desapareció",
+    npc: "Alex",
+    páginas: [
+      {
+        h: "Contexto",
+        c: `<p>Martes por la tarde. Estás a mitad de un cambio en los estilos del sitio: has tocado
+        <code>css/estilos.css</code> y <code>js/app.js</code> y todavía no lo has confirmado. Te llaman
+        para comer y, al volver, el repositorio está limpio. Tus cambios no están en ningún sitio.</p>
+        <p>Recuerdas que antes de irte hiciste una cosa para apartar el trabajo a medias, porque tenías
+        que cambiar de rama. Pero ahora mismo estás en <code>feature-carrito</code> y no en
+        <code>main</code>.</p>`
+      },
+      {
+        h: "Objetivo",
+        c: `<p><strong>Objetivo</strong>: recuperar el trabajo que dejaste a medias.</p>`
+      },
+      {
+        h: "Qué debes entregar",
+        c: `<p><strong>Qué debes entregar</strong></p>
+        <ol>
+          <li>El diagnóstico: dónde está tu trabajo y con qué orden lo compruebas.</li>
+          <li>La resolución: las órdenes para recuperarlo.</li>
+          <li>La justificación: por qué no deberías volver a escribir el código a mano.</li>
+        </ol>`
+      },
+      {
+        h: "Pista",
+        c: `<div class="hint"><p>El comando que hiciste al irte sigue ahí. Solo hay que encontrarlo.</p></div>`
+      }
+    ]
+  },
+  {
+    num: 2,
+    titulo: "El servidor no me deja subir mi trabajo",
+    npc: "Bruno",
+    páginas: [
+      {
+        h: "Contexto",
+        c: `<p>Jueves, 18:40. El servidor de staging está esperando el despliegue de la tarde y tu
+        <code>git push</code> lleva diez minutos rechazado. En el terminal:</p>
+        <pre>! [rejected]        main -&gt; main (fetch first)
+error: falló el empuje de algunas referencias a '...'</pre>
+        <p>Un compañero de clase subió sus cambios hace veinte minutos. Tú no has tocado nada del
+        servidor.</p>`
+      },
+      {
+        h: "Objetivo",
+        c: `<p><strong>Objetivo</strong>: que tu trabajo llegue al remoto <strong>sin perder nada</strong> — ni lo tuyo
+        ni lo del compañero.</p>`
+      },
+      {
+        h: "Qué debes entregar",
+        c: `<p><strong>Qué debes entregar</strong></p>
+        <ol>
+          <li>El diagnóstico: qué ha pasado exactamente, y con qué orden lo demuestras.</li>
+          <li>La resolución: las órdenes para salir de la situación.</li>
+          <li>La justificación: por qué <code>git push --force</code> <strong>no</strong> es aceptable aquí.</li>
+        </ol>`
+      },
+      {
+        h: "Pista",
+        c: `<div class="hint"><p>Tu rama y la del remoto tienen caminos distintos. El grafo del historial
+        te lo enseña.</p></div>`
+      }
+    ]
+  },
+  {
+    num: 3,
+    titulo: "El compañero y yo tocamos lo mismo",
+    npc: "Iván",
+    páginas: [
+      {
+        h: "Contexto",
+        c: `<p>Estás integrando el trabajo de tu compañero. El repositorio tiene dos ramas
+        (<code>rama-izquierda</code> y <code>rama-derecha</code>) y tú estás en <code>main</code>. Al
+        integrar, el repositorio se para y te deja el fichero <code>index.html</code> con marcas
+        extrañas:</p>
+        <pre>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+...
+=======
+...
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; rama-derecha</pre>
+        <p>El sitio tiene que seguir funcionando después de integrarlo.</p>`
+      },
+      {
+        h: "Objetivo",
+        c: `<p><strong>Objetivo</strong>: integrar el trabajo del compañero y dejar <code>main</code> con el sitio
+        en pie.</p>`
+      },
+      {
+        h: "Qué debes entregar",
+        c: `<p><strong>Qué debes entregar</strong></p>
+        <ol>
+          <li>El diagnóstico: qué estado tiene el repositorio y cómo lo compruebas.</li>
+          <li>La resolución: las órdenes para resolverlo y confirmar la integración.</li>
+          <li>La justificación: por qué no basta con elegir una de las dos versiones y tirar.</li>
+        </ol>`
+      },
+      {
+        h: "Pista",
+        c: `<div class="hint"><p>Las dos versiones no se contradicen: las dos tienen razón en parte.</p></div>`
+      }
+    ]
+  },
+  {
+    num: 4,
+    titulo: "Volví a la versión vieja y no sé dónde estoy",
+    npc: "Óscar",
+    páginas: [
+      {
+        h: "Contexto",
+        c: `<p>Querías ver cómo era el sitio antes de la última versión. Hiciste un
+        <code>git checkout</code> de la etiqueta <code>v0.9.0</code> y desde entonces todo va raro: los
+        cambios que haces no aparecen en ninguna rama y el repositorio no parece saber en qué está.</p>`
+      },
+      {
+        h: "Objetivo",
+        c: `<p><strong>Objetivo</strong>: volver a un estado en el que se pueda trabajar con normalidad,
+        <strong>sin perder</strong> el trabajo que tuvieras hecho.</p>`
+      },
+      {
+        h: "Qué debes entregar",
+        c: `<p><strong>Qué debes entregar</strong></p>
+        <ol>
+          <li>El diagnóstico: en qué estado está el repositorio y cómo lo compruebas.</li>
+          <li>La resolución: las órdenes para volver a trabajar sobre <code>main</code>.</li>
+          <li>La justificación: por qué <code>git switch -</code> es mejor que <code>git checkout -b
+          otra-cosa</code> para salir de esta situación.</li>
+        </ol>`
+      },
+      {
+        h: "Pista",
+        c: `<div class="hint"><p>Git guarda por dónde has pasado. Tú no tienes que acordarte.</p></div>`
+      }
+    ]
+  },
+  {
+    num: 5,
+    titulo: "Deshice un commit que era importante",
+    npc: "Vega",
+    páginas: [
+      {
+        h: "Contexto",
+        c: `<p>Estabas limpiando el historial de la rama <code>main</code> y te pasaste: un commit con la
+        ventana modal que habías hecho hace media hora ha desaparecido del <code>git log</code>. El
+        fichero <code>js/ventana-modal.js</code> ya no está en el repositorio.</p>
+        <p>El commit <strong>no</strong> estaba subido al remoto, así que no hay forma de recuperarlo desde
+        GitHub.</p>`
+      },
+      {
+        h: "Objetivo",
+        c: `<p><strong>Objetivo</strong>: recuperar ese commit y devolverlo a <code>main</code>.</p>`
+      },
+      {
+        h: "Qué debes entregar",
+        c: `<p><strong>Qué debes entregar</strong></p>
+        <ol>
+          <li>El diagnóstico: por qué el commit no aparece en el log, y qué orden te dice dónde está.</li>
+          <li>La resolución: las órdenes para volver a ese commit.</li>
+          <li>La justificación: por qué esta vez <code>git reset</code> sí es la herramienta correcta,
+          aunque en el Incidente 1 no lo fuera.</li>
+        </ol>`
+      },
+      {
+        h: "Pista",
+        c: `<div class="hint"><p><code>git log</code> te cuenta una historia. Hay otro comando que te cuenta
+        <strong>todas</strong>, incluidas las que no te gustan.</p></div>`
+      }
+    ]
+  },
+  {
+    num: 6,
+    titulo: "Mi rama no tiene a nadie detrás",
+    npc: "Rita",
+    páginas: [
+      {
+        h: "Contexto",
+        c: `<p>Has creado la rama <code>feature-ofertas</code>, has trabajado en ella y has hecho un commit.
+        Cuando intentas subirla:</p>
+        <pre>fatal: The current branch feature-ofertas has no upstream branch.</pre>
+        <p>Has subido ramas antes sin problema. ¿Qué ha cambiado?</p>`
+      },
+      {
+        h: "Objetivo",
+        c: `<p><strong>Objetivo</strong>: subir tu rama y que a partir de ahora los <code>git push</code> normales
+        funcionen.</p>`
+      },
+      {
+        h: "Qué debes entregar",
+        c: `<p><strong>Qué debes entregar</strong></p>
+        <ol>
+          <li>El diagnóstico: qué significa "upstream" y cómo se comprueba qué rama remota tiene asignada
+          la tuya.</li>
+          <li>La resolución: las órdenes para subir la rama y dejarla enlazada.</li>
+          <li>La justificación: por qué <code>git push origin feature-ofertas</code> a secas no basta para
+          el objetivo que te has fijado.</li>
+        </ol>`
+      }
+    ]
+  },
+  {
+    num: 7,
+    titulo: "La contraseña de la base de datos está en el repo",
+    npc: "Pau",
+    páginas: [
+      {
+        h: "Contexto",
+        c: `<p>Un compañero ha subido un fichero <code>.env</code> con las credenciales de la base de datos de
+        prácticas y ha hecho commit. El fichero está en el repositorio y se ve en el historial.</p>
+        <p>En el fichero aparecen <code>DB_PASSWORD</code> y <code>API_KEY</code>.</p>`
+      },
+      {
+        h: "Objetivo",
+        c: `<p><strong>Objetivo</strong>: que las credenciales dejen de estar en el repositorio y que no
+        vuelvan a meterse.</p>`
+      },
+      {
+        h: "Qué debes entregar",
+        c: `<p><strong>Qué debes entregar</strong></p>
+        <ol>
+          <li>El diagnóstico: si el fichero está versionado o solo en tu disco, y cómo lo compruebas.</li>
+          <li>La resolución: las órdenes para sacarlo y para que no vuelva a pasar.</li>
+          <li>La justificación: <strong>qué hay que hacer además</strong>, y por qué quitar el fichero del
+          repositorio <strong>no</strong> basta por sí solo.</li>
+        </ol>`
+      },
+      {
+        h: "Importante",
+        c: `<div class="warn"><p>Piensa en quién más puede ver ese repositorio y en qué pasa con la
+        contraseña dentro de seis meses.</p></div>`
+      }
+    ]
+  },
+  {
+    num: 8,
+    titulo: "La etiqueta nueva no aparece en GitHub",
+    npc: "Marta",
+    páginas: [
+      {
+        h: "Contexto",
+        c: `<p>Has preparado la versión 1.1.0 del sitio: registras los cambios en un
+        <code>CHANGELOG.md</code>, haces commit y creas la etiqueta <code>v1.1.0</code>. Todo bien en tu
+        máquina.</p>
+        <p>Vas a GitHub a crear la release y la etiqueta no aparece. La pestaña "Tags" del repositorio
+        solo muestra <code>v0.9.0</code> y <code>v1.0.0</code>.</p>`
+      },
+      {
+        h: "Objetivo",
+        c: `<p><strong>Objetivo</strong>: que la etiqueta llegue al remoto.</p>`
+      },
+      {
+        h: "Qué debes entregar",
+        c: `<p><strong>Qué debes entregar</strong></p>
+        <ol>
+          <li>El diagnóstico: dónde está la etiqueta y dónde no, con las órdenes que lo demuestran.</li>
+          <li>La resolución: las órdenes para publicarla.</li>
+          <li>La justificación: por qué <code>git push</code> no la lleva, aunque hayas subido commits sin
+          problema.</li>
+        </ol>`
+      }
+    ]
+  },
+  {
+    num: 9,
+    titulo: "Git no sabe quién eres",
+    npc: "Sonia",
+    páginas: [
+      {
+        h: "Contexto",
+        c: `<p>Un martes sin más, <code>git commit</code> te responde:</p>
+        <pre>Identidad del autor desconocido
+
+*** Por favor cuéntame quién eres.</pre>
+        <p>El repositorio es nuevo, lo has clonado esta mañana y no has configurado nada.</p>`
+      },
+      {
+        h: "Objetivo",
+        c: `<p><strong>Objetivo</strong>: poder hacer commits que aparezcan con tu nombre.</p>`
+      },
+      {
+        h: "Qué debes entregar",
+        c: `<p><strong>Qué debes entregar</strong></p>
+        <ol>
+          <li>El diagnóstico: qué le falta a git para poder firmar tus commits.</li>
+          <li>La resolución: las órdenes para configurarlo.</li>
+          <li>La justificación: qué diferencia hay entre configurar la identidad en el repositorio y
+          configurarla en tu máquina.</li>
+        </ol>`
+      },
+      {
+        h: "Pista",
+        c: `<div class="hint"><p>La respuesta te la da el propio mensaje de error.</p></div>`
+      }
+    ]
+  }
+];
+
+/* =====================================================================
+   Mapa de la oficina
+   ===================================================================== */
+
+const T = 32;                     // tamaño del tile en píxeles del canvas
+const ANCHO = 30, ALTO = 21;      // mapa de 30x21 tiles
+
+// Cada sala es un rectángulo con suelo propio. Las salas están separadas
+// por tabiques con huecos de puerta, definidos en TABIQUES.
+const ZONAS = {
+  pasillo:    { x: 2,  y: 3,  w: 26, h: 5,  nombre: "Pasillo de las workstations" },
+  reunion:    { x: 3,  y: 9,  w: 11, h: 9,  nombre: "Sala de reuniones" },
+  servidores: { x: 16, y: 9,  w: 11, h: 9,  nombre: "Sala de servidores" },
+  cocina:     { x: 3,  y: 1,  w: 8,  h: 2,  nombre: "Cocina" },
+  recepcion:  { x: 20, y: 1, w: 8,  h: 2,  nombre: "Recepción" }
+};
+
+// Tabiques: franjas de pared entre salas. Cada una lleva un hueco de puerta.
+const TABIQUES = [
+  // { x, y, w, h, hueco: [hx, hy, hw, hh] }
+  { x: 3,  y: 3, w: 8,  h: 1, hueco: [6, 3, 2, 1] },      // pasillo -> cocina
+  { x: 20, y: 3, w: 8,  h: 1, hueco: [22, 3, 2, 1] },     // pasillo -> recepcion
+  { x: 3,  y: 8, w: 11, h: 1, hueco: [8, 8, 2, 1] },      // pasillo -> reuniones
+  { x: 16, y: 8, w: 11, h: 1, hueco: [21, 8, 2, 1] },     // pasillo -> servidores
+  { x: 14, y: 9, w: 2,  h: 9, hueco: [14, 13, 2, 1] }     // reuniones -> servidores
+];
+
+// Muebles: [x, y, tipo]
+const MUEBLES = [
+  // Pasillo: mesas con monitores
+  [4, 4, "mesa"], [8, 4, "mesa"], [12, 4, "mesa"], [16, 4, "mesa"], [20, 4, "mesa"], [24, 4, "mesa"],
+  [4, 6, "mesa"], [8, 6, "mesa"], [12, 6, "mesa"], [16, 6, "mesa"], [20, 6, "mesa"], [24, 6, "mesa"],
+  // Sala de reuniones
+  [6, 12, "mesa"], [10, 12, "mesa"], [8, 14, "mesa"],
+  // Sala de servidores
+  [18, 10, "rack"], [20, 10, "rack"], [22, 10, "rack"], [18, 13, "rack"], [20, 13, "rack"], [22, 13, "rack"]
+];
+
+// NPCs: [x, y, nombre, rol]
+const NPCS = [
+  [3,  5, "Alex",  "compañero"],
+  [27, 5, "Marta", "compañera"],
+  [14, 5, "Pau",   "seguridad"],
+  [22, 1, "Nuria", "recepción"],
+  [12, 16, "Bruno","jefe"],
+  [6,  9, "Sonia", "cocina"],
+  [25, 16, "Iván",  "sistemas"],
+  [19, 16, "Rita",  "sistemas"],
+  [23, 16, "Óscar", "sistemas"],
+  [9,  16, "Vega",  "seguridad"]
+];
+
+// Quien recibe al becario y le presenta el taller.
+const PRESENTADOR = "Nuria";
+
+const ROLES = {
+  compañero: { color: "#4d7fb3", pelo: "#3a2a1c" },
+  compañera: { color: "#a35d8e", pelo: "#5a3a22" },
+  recepción: { color: "#6c8f5a", pelo: "#2b2b2b" },
+  jefe:      { color: "#b07b3a", pelo: "#4a3520" },
+  cocina:    { color: "#c26b5a", pelo: "#6b4a2a" },
+  sistemas:  { color: "#5f6d8a", pelo: "#2a2a33" },
+  seguridad: { color: "#3f5c4c", pelo: "#33251a" }
+};
+
+// Tablas que el jugador puede pisar
+const BLOQUEOS = new Set();
+MUEBLES.forEach(([mx, my]) => {
+  BLOQUEOS.add(mx + "," + my);
+  BLOQUEOS.add((mx + 1) + "," + my);
+});
+
+// Casillas de puerta: transitables aunque estén dentro de un tabique.
+// Se derivan de los huecos declarados en TABIQUES.
+const PUERTAS = (() => {
+  const p = new Set();
+  for (const t of TABIQUES) {
+    const [hx, hy, hw, hh] = t.hueco;
+    for (let y = hy; y < hy + hh; y++) {
+      for (let x = hx; x < hx + hw; x++) p.add(x + "," + y);
+    }
+  }
+  return p;
+})();
+
+// Una celda es pared si no pertenece a ninguna sala y no es un hueco de puerta.
+// Una celda es pared si no pertenece a ninguna sala, si forma parte de un
+// tabique o si no es un hueco de puerta. Los tabiques se comprueban tambien
+// dentro de las salas: si no, los muros de la cocina y de la recepcion se
+// atravesaban de un lado a otro.
+function esPared(x, y) {
+  if (PUERTAS.has(x + "," + y)) return false;
+  if (celdaTabique(x, y)) return true;
+  return zonaDe(x, y) === null;
+}
+
+function npcEn(x, y) {
+  return NPCS.find(n => n[0] === x && n[1] === y);
+}
+
+/* =====================================================================
+   Estado
+   ===================================================================== */
+
+const ESTADO = {
+  px: 22, py: 2,               // casilla destino del becario (recepcion)
+  fx: 0, fy: 0,                // posición continua en píxeles (para el deslizamiento)
+  dir: "up",
+  moviendo: null,              // tramo en curso: {dir, x0, y0, x1, y1, t0, dur}
+  cola: null,                  // dirección en cola al terminar el tramo
+  teclas: new Set(),           // teclas de dirección mantenidas
+  paso: 0,                      // fase del ciclo de pasos
+  aviso: null,                 // mensaje puntual del HUD
+  avisoT: 0,
+  hechos: new Set(),           // incidentes leídos
+  leidaIntro: false,           // la introducción general ya se ha leído
+  enDialogo: false,
+  npcCerca: null,
+  pagina: 0,
+  incidente: null,
+  modo: "intro",               // "intro" o "incidente"
+  t: 0                         // reloj de animación (ms)
+};
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const hudZone = document.getElementById("hudZone");
+const hudDone = document.getElementById("hudDone");
+const hudHint = document.getElementById("hudHint");
+const dlg = document.getElementById("dialogue");
+const dlgTitle = document.getElementById("dlgTitle");
+const dlgTag = document.getElementById("dlgTag");
+const dlgBody = document.getElementById("dlgBody");
+const dlgCount = document.getElementById("dlgCount");
+const dlgNext = document.getElementById("dlgNext");
+const dlgClose = document.getElementById("dlgClose");
+
+/* =====================================================================
+   Dibujo
+   ===================================================================== */
+
+// Encuadre: el lienzo solo cubre la parte del mapa que tiene contenido,
+// así el plano llena el marco sin bandas vacías alrededor.
+const VISTA = { x: 1, y: 0, w: 28, h: 19 };
+const OX = VISTA.x * T, OY = VISTA.y * T;   // desplazamiento del encuadre
+const W = VISTA.w * T, H = VISTA.h * T;     // tamaño del lienzo en píxeles
+
+// --- Paleta ---------------------------------------------------------
+const PAL = {
+  vacio:     "#08070e",
+  rejilla:   "#0c0b13",
+  muro:      "#3b3548",
+  muroTop:   "#726789",
+  muroFront: "#221d2e",
+  muroPart:  "#4a4256",
+  zocalo:    "#8b809f",
+  puerta:    "#8d7548",
+  puertaOsc: "#5c4a30",
+  moquetaA:  "#43464f",
+  moquetaB:  "#3d4049",
+  moquetaR:  "#33353e",
+  tarimaA:   "#59452f",
+  tarimaB:   "#513e2b",
+  tarimaC:   "#5f4a32",
+  baldosaA:  "#736856",
+  baldosaB:  "#5e5446",
+  tecnicaA:  "#2e3345",
+  tecnicaB:  "#282d3d",
+  madera:    "#7a5a35",
+  maderaTop: "#916d42",
+  maderaOsc: "#573f24",
+  metal:     "#2b2e3a",
+  metalTop:  "#40455a",
+  metalOsc:  "#191b23",
+  marco:     "#20222c",
+  pantalla:  "#7fe3f5",
+  luz:       "#ffd489",
+  hoja:      "#6fae6a",
+  tinta:     "#1c1a24"
+};
+
+// --- Utilidades de dibujo -------------------------------------------
+
+// Ruido determinista: el mismo tile siempre se dibuja igual.
+function hash(x, y, s) {
+  let h = (x * 374761393 + y * 668265263 + (s || 0) * 2246822519) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// Rectángulo con esquinas redondeadas.
+function rrect(c, x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  c.beginPath();
+  c.moveTo(x + rr, y);
+  c.arcTo(x + w, y, x + w, y + h, rr);
+  c.arcTo(x + w, y + h, x, y + h, rr);
+  c.arcTo(x, y + h, x, y, rr);
+  c.arcTo(x, y, x + w, y, rr);
+  c.closePath();
+}
+
+// Mezcla dos colores hexadecimales.
+function mezcla(c1, c2, p) {
+  const a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16);
+  const r = Math.round((a >> 16 & 255) * (1 - p) + (b >> 16 & 255) * p);
+  const g = Math.round((a >> 8 & 255) * (1 - p) + (b >> 8 & 255) * p);
+  const bl = Math.round((a & 255) * (1 - p) + (b & 255) * p);
+  return "rgb(" + r + "," + g + "," + bl + ")";
+}
+
+// A qué sala pertenece una celda del mapa.
+function zonaDe(x, y) {
+  for (const [nombre, z] of Object.entries(ZONAS)) {
+    if (x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h) return nombre;
+  }
+  return null;
+}
+
+function celdaTabique(x, y) {
+  return TABIQUES.some(t => x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h);
+}
+
+function esSuelo(x, y) {
+  return zonaDe(x, y) !== null;
+}
+
+/* =====================================================================
+   Capa estática: suelo, muros, mobiliario, decoración y luz.
+   Se dibuja una sola vez en un lienzo aparte.
+   ===================================================================== */
+
+const escenario = document.createElement("canvas");
+escenario.width = W;
+escenario.height = H;
+const sctx = escenario.getContext("2d");
+
+function construirEscenario() {
+  const c = sctx;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, W, H);
+  c.translate(-OX, -OY);
+  pintarFondo(c);
+  pintarSuelos(c);
+  pintarLuces(c);
+  pintarSombrasMuro(c);
+  pintarMuros(c);
+  pintarDecoracion(c);
+  pintarMuebles(c);
+  pintarVineta(c);
+}
+
+// Fondo exterior: rejilla técnica muy tenue sobre el vacío.
+function pintarFondo(c) {
+  c.fillStyle = PAL.vacio;
+  c.fillRect(0, 0, W, H);
+  c.strokeStyle = "rgba(150,160,220,.045)";
+  c.lineWidth = 1;
+  for (let x = 0; x <= W; x += T) {
+    c.beginPath(); c.moveTo(x + .5, 0); c.lineTo(x + .5, H); c.stroke();
+  }
+  for (let y = 0; y <= H; y += T) {
+    c.beginPath(); c.moveTo(0, y + .5); c.lineTo(W, y + .5); c.stroke();
+  }
+  c.strokeStyle = "rgba(150,160,220,.07)";
+  for (let x = 0; x <= W; x += T * 4) {
+    c.beginPath(); c.moveTo(x + .5, 0); c.lineTo(x + .5, H); c.stroke();
+  }
+  for (let y = 0; y <= H; y += T * 4) {
+    c.beginPath(); c.moveTo(0, y + .5); c.lineTo(W, y + .5); c.stroke();
+  }
+}
+
+// Cada sala con su material: moqueta, tarima, baldosa, suelo técnico.
+function pintarSuelos(c) {
+  for (const [nombre, z] of Object.entries(ZONAS)) {
+    const x0 = z.x * T, y0 = z.y * T, w = z.w * T, h = z.h * T;
+    c.save();
+    c.beginPath();
+    c.rect(x0, y0, w, h);
+    c.clip();
+    if (nombre === "reunion")       pintarTarima(c, x0, y0, w, h);
+    else if (nombre === "servidores") pintarTecnico(c, x0, y0, w, h);
+    else if (nombre === "cocina")   pintarBaldosa(c, x0, y0, w, h);
+    else if (nombre === "recepcion") pintarMoqueta(c, x0, y0, w, h, true);
+    else                            pintarMoqueta(c, x0, y0, w, h, false);
+    sombraBorde(c, x0, y0, w, h);
+    c.restore();
+  }
+}
+
+// Moqueta: base con grano fino.
+function pintarMoqueta(c, x0, y0, w, h, oscura) {
+  c.fillStyle = oscura ? PAL.moquetaR : PAL.moquetaA;
+  c.fillRect(x0, y0, w, h);
+  c.fillStyle = "rgba(255,255,255,.022)";
+  for (let y = y0; y < y0 + h; y += T) {
+    for (let x = x0; x < x0 + w; x += T) {
+      if ((Math.floor(x / T) + Math.floor(y / T)) % 2 === 0) c.fillRect(x, y, T, T);
+    }
+  }
+  for (let y = y0; y < y0 + h; y += T) {
+    for (let x = x0; x < x0 + w; x += T) {
+      const tx = Math.floor(x / T), ty = Math.floor(y / T);
+      for (let k = 0; k < 12; k++) {
+        const a1 = hash(tx, ty, k), b1 = hash(tx, ty, k + 60);
+        c.fillStyle = a1 > .5 ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.055)";
+        c.fillRect(x + a1 * (T - 2), y + b1 * (T - 2), 2, 2);
+      }
+    }
+  }
+}
+
+// Tarima de madera: tablas con juntas y veta.
+function pintarTarima(c, x0, y0, w, h) {
+  c.fillStyle = PAL.tarimaA;
+  c.fillRect(x0, y0, w, h);
+  const tablaH = T * 2;
+  for (let fila = 0; fila * tablaH < h; fila++) {
+    const yy = y0 + fila * tablaH;
+    const desfase = (fila % 2) * (T / 2);
+    for (let col = 0; col * T + desfase < w; col++) {
+      const xx = x0 + col * T + desfase;
+      const t = hash(col, fila, 3);
+      c.fillStyle = t > .66 ? PAL.tarimaC : t > .33 ? PAL.tarimaA : PAL.tarimaB;
+      c.fillRect(xx, yy, T, tablaH);
+      // veta: líneas verticales dentro de la tabla
+      c.strokeStyle = "rgba(0,0,0,.085)";
+      c.lineWidth = 1;
+      for (let v = 0; v < 3; v++) {
+        const vx = xx + 5 + v * 9 + hash(col, fila, v + 9) * 3;
+        c.beginPath();
+        c.moveTo(vx, yy + 2);
+        c.bezierCurveTo(vx + 1.4, yy + tablaH * .34, vx - 1.4, yy + tablaH * .66, vx, yy + tablaH - 2);
+        c.stroke();
+      }
+      // junta vertical entre tablas
+      c.fillStyle = "rgba(0,0,0,.12)";
+      c.fillRect(xx + T - 1, yy, 1, tablaH);
+    }
+    // junta horizontal de testa de tabla
+    c.fillStyle = "rgba(0,0,0,.13)";
+    c.fillRect(x0, yy + tablaH - 1, w, 1);
+  }
+}
+
+// Suelo técnico: baldosas con retícula y perforaciones.
+function pintarTecnico(c, x0, y0, w, h) {
+  c.fillStyle = PAL.tecnicaA;
+  c.fillRect(x0, y0, w, h);
+  for (let y = y0; y < y0 + h; y += T) {
+    for (let x = x0; x < x0 + w; x += T) {
+      const tx = Math.floor(x / T), ty = Math.floor(y / T);
+      if ((tx + ty) % 2 === 0) {
+        c.fillStyle = PAL.tecnicaB;
+        c.fillRect(x, y, T, T);
+      }
+      c.fillStyle = "rgba(255,255,255,.035)";
+      rrect(c, x + 3, y + 3, T - 6, T - 6, 2);
+      c.fill();
+      c.fillStyle = "rgba(0,0,0,.32)";
+      for (let p = 0; p < 4; p++) {
+        const px = x + 8 + (p % 2) * 9, py = y + 8 + Math.floor(p / 2) * 9;
+        c.beginPath();
+        c.arc(px, py, 1.6, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.strokeStyle = "rgba(0,0,0,.35)";
+      c.lineWidth = 1;
+      c.strokeRect(x + .5, y + .5, T - 1, T - 1);
+    }
+  }
+  // franja de seguridad
+  c.fillStyle = "rgba(240,180,41,.16)";
+  c.fillRect(x0, y0 + h - 8, w, 5);
+}
+
+// Baldosa de cocina.
+function pintarBaldosa(c, x0, y0, w, h) {
+  c.fillStyle = PAL.baldosaA;
+  c.fillRect(x0, y0, w, h);
+  const s = T / 2;
+  for (let y = y0; y < y0 + h; y += s) {
+    for (let x = x0; x < x0 + w; x += s) {
+      const par = (Math.floor((x - x0) / s) + Math.floor((y - y0) / s)) % 2 === 0;
+      c.fillStyle = par ? PAL.baldosaA : PAL.baldosaB;
+      c.fillRect(x, y, s - 1, s - 1);
+    }
+  }
+  c.strokeStyle = "rgba(255,255,255,.05)";
+  c.lineWidth = 1;
+  for (let y = y0; y < y0 + h; y += s) {
+    for (let x = x0; x < x0 + w; x += s) c.strokeRect(x + .5, y + .5, s - 2, s - 2);
+  }
+}
+
+// Oscurece los bordes de cada sala: da sensación de Luz rasante.
+function sombraBorde(c, x0, y0, w, h) {
+  const d = Math.min(24, h / 3, w / 3);
+  const dv = Math.min(24, w / 3);
+  let g = c.createLinearGradient(x0, y0, x0, y0 + d);
+  g.addColorStop(0, "rgba(0,0,0,.24)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = g; c.fillRect(x0, y0, w, d);
+  g = c.createLinearGradient(x0, y0 + h, x0, y0 + h - d);
+  g.addColorStop(0, "rgba(0,0,0,.24)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = g; c.fillRect(x0, y0 + h - d, w, d);
+  g = c.createLinearGradient(x0, y0, x0 + dv, y0);
+  g.addColorStop(0, "rgba(0,0,0,.18)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = g; c.fillRect(x0, y0, dv, h);
+  g = c.createLinearGradient(x0 + w, y0, x0 + w - dv, y0);
+  g.addColorStop(0, "rgba(0,0,0,.18)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = g; c.fillRect(x0 + w - dv, y0, dv, h);
+}
+
+// Charcos de luz de las luminarias de techo.
+const LAMPAS = [
+  { x: 8,  y: 5,  r: 3.4 },
+  { x: 16, y: 5,  r: 3.4 },
+  { x: 24, y: 5,  r: 3.4 },
+  { x: 8,  y: 12, r: 3.0 },
+  { x: 20, y: 11, r: 3.0 },
+  { x: 6,  y: 2,  r: 2.6 },
+  { x: 24, y: 2,  r: 2.6 }
+];
+
+function pintarLuces(c) {
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  for (const l of LAMPAS) {
+    const cx = (l.x + .5) * T, cy = (l.y + .5) * T, r = l.r * T;
+    const g = c.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, "rgba(255,214,142,.17)");
+    g.addColorStop(.45, "rgba(255,198,124,.085)");
+    g.addColorStop(1, "rgba(255,190,110,0)");
+    c.fillStyle = g;
+    c.beginPath();
+    c.ellipse(cx, cy, r, r * .78, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.restore();
+}
+
+// Sombra que los muros arrojan sobre el suelo.
+function pintarSombrasMuro(c) {
+  for (let y = 0; y < ALTO; y++) {
+    for (let x = 0; x < ANCHO; x++) {
+      if (esSuelo(x, y)) continue;
+      if (esSuelo(x, y + 1)) {
+        const g = c.createLinearGradient(0, (y + 1) * T, 0, (y + 1) * T + 15);
+        g.addColorStop(0, "rgba(0,0,0,.55)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = g;
+        c.fillRect(x * T, (y + 1) * T, T, 15);
+      }
+      if (esSuelo(x + 1, y)) {
+        const g = c.createLinearGradient((x + 1) * T, 0, (x + 1) * T + 11, 0);
+        g.addColorStop(0, "rgba(0,0,0,.42)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = g;
+        c.fillRect((x + 1) * T, y * T, 11, T);
+      }
+      if (esSuelo(x - 1, y)) {
+        const g = c.createLinearGradient((x - 1) * T + T, 0, (x - 1) * T + T - 9, 0);
+        g.addColorStop(0, "rgba(0,0,0,.34)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = g;
+        c.fillRect((x - 1) * T + T - 9, y * T, 9, T);
+      }
+    }
+  }
+}
+
+// Muros: cara superior, zócalo y cara frontal, para que tengan grosor.
+function pintarMuros(c) {
+  for (let y = 0; y < ALTO; y++) {
+    for (let x = 0; x < ANCHO; x++) {
+      if (esSuelo(x, y)) continue;
+      const tab = celdaTabique(x, y);
+      const pegado = esSuelo(x - 1, y) || esSuelo(x + 1, y) || esSuelo(x, y - 1) || esSuelo(x, y + 1);
+      if (!tab && !pegado) continue;                    // vacío profundo: se queda oscuro
+      const px = x * T, py = y * T;
+      c.fillStyle = tab ? PAL.muroPart : PAL.muro;
+      c.fillRect(px, py, T, T);
+      // textura fina del muro
+      c.fillStyle = "rgba(255,255,255,.03)";
+      for (let k = 0; k < 6; k++) {
+        const a = hash(x, y, k), b = hash(x, y, k + 30);
+        c.fillRect(px + a * (T - 3), py + b * (T - 3), 3, 1);
+      }
+      // arista superior iluminada
+      if (esSuelo(x, y - 1)) {
+        c.fillStyle = PAL.muroTop;
+        c.fillRect(px, py, T, 3);
+      }
+      // zócalo y cara frontal
+      if (esSuelo(x, y + 1)) {
+        c.fillStyle = PAL.muroFront;
+        c.fillRect(px, py + T - 8, T, 8);
+        c.fillStyle = PAL.zocalo;
+        c.fillRect(px, py + T - 8, T, 2);
+      }
+      // laterales
+      if (esSuelo(x - 1, y)) {
+        c.fillStyle = "rgba(0,0,0,.28)";
+        c.fillRect(px, py, 3, T);
+      }
+      if (esSuelo(x + 1, y)) {
+        c.fillStyle = "rgba(0,0,0,.28)";
+        c.fillRect(px + T - 3, py, 3, T);
+      }
+    }
+  }
+  // Tabiques: se repintan por encima y se les abre el hueco de puerta.
+  for (const t of TABIQUES) {
+    const tx = t.x * T, ty = t.y * T, tw = t.w * T, th = t.h * T;
+    c.fillStyle = PAL.muroPart;
+    c.fillRect(tx, ty, tw, th);
+    c.fillStyle = "rgba(255,255,255,.04)";
+    for (let x = t.x; x < t.x + t.w; x++) {
+      for (let y = t.y; y < t.y + t.h; y++) {
+        for (let k = 0; k < 5; k++) {
+          const a = hash(x, y, k + 70), b = hash(x, y, k + 90);
+          c.fillRect((x + a) * T, (y + b) * T, 3, 1);
+        }
+      }
+    }
+    // arista superior del tabique
+    c.fillStyle = esSuelo(t.x, t.y - 1) ? PAL.muroTop : "rgba(255,255,255,.07)";
+    c.fillRect(tx, ty, tw, 3);
+    // cara frontal con zócalo
+    if (esSuelo(t.x, t.y + t.h)) {
+      c.fillStyle = PAL.muroFront;
+      c.fillRect(tx, ty + th - 9, tw, 9);
+      c.fillStyle = PAL.zocalo;
+      c.fillRect(tx, ty + th - 9, tw, 2.5);
+    }
+    // hueco de puerta: un paso en penumbra, con jambas y umbral
+    const [hx, hy, hw, hh] = t.hueco;
+    const dx = hx * T, dy = hy * T, dw = hw * T, dh = hh * T;
+    c.fillStyle = "#241e16";
+    c.fillRect(dx, dy, dw, dh);
+    const g = c.createLinearGradient(0, dy, 0, dy + dh);
+    g.addColorStop(0, "rgba(0,0,0,.5)");
+    g.addColorStop(.55, "rgba(0,0,0,0)");
+    c.fillStyle = g;
+    c.fillRect(dx, dy, dw, dh);
+    c.fillStyle = PAL.maderaOsc;                 // jambas
+    c.fillRect(dx, dy, 2.5, dh);
+    c.fillRect(dx + dw - 2.5, dy, 2.5, dh);
+    c.fillStyle = "rgba(240,200,140,.14)";        // umbral
+    c.fillRect(dx + 2.5, dy + dh - 5, dw - 5, 2);
+  }
+}
+
+// Marca de inicio: alfombra luminosa en la entrada de recepción.
+function pintarInicio(c) {
+  const cx = (22 + .5) * T, cy = (2 + .5) * T;
+  const g = c.createRadialGradient(cx, cy, 4, cx, cy, 36);
+  g.addColorStop(0, "rgba(240,180,41,.30)");
+  g.addColorStop(.55, "rgba(240,180,41,.11)");
+  g.addColorStop(1, "rgba(240,180,41,0)");
+  c.fillStyle = g;
+  c.beginPath();
+  c.ellipse(cx, cy, 36, 23, 0, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = "rgba(240,180,41,.5)";
+  c.lineWidth = 2;
+  c.beginPath();
+  c.ellipse(cx, cy, 21, 13, 0, 0, Math.PI * 2);
+  c.stroke();
+  c.strokeStyle = "rgba(240,180,41,.28)";
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.ellipse(cx, cy, 15, 9, 0, 0, Math.PI * 2);
+  c.stroke();
+}
+
+// Encimera de acero con fregadero, cafetera y tetera.
+function pintarEncimeraCocina(c) {
+  const x0 = 4 * T, y0 = 0, w = 6 * T;
+  c.fillStyle = "rgba(0,0,0,.5)";
+  rrect(c, x0 + 3, y0 + 5, w - 5, T - 3, 3); c.fill();
+
+  const g = c.createLinearGradient(0, y0, 0, y0 + T);
+  g.addColorStop(0, "#a7b0ba");
+  g.addColorStop(.35, "#828c96");
+  g.addColorStop(1, "#5d666f");
+  c.fillStyle = g;
+  rrect(c, x0, y0 + 2, w - 2, T - 4, 3); c.fill();
+  c.strokeStyle = "rgba(255,255,255,.22)";
+  c.lineWidth = 1;
+  rrect(c, x0 + .5, y0 + 2.5, w - 3, T - 5, 3); c.stroke();
+
+  // fregadero
+  c.fillStyle = "#5b646d";
+  rrect(c, x0 + 14, y0 + 9, 38, 16, 3); c.fill();
+  c.fillStyle = "rgba(255,255,255,.12)";
+  rrect(c, x0 + 16, y0 + 11, 34, 12, 2); c.fill();
+  c.strokeStyle = "#c3ccd4"; c.lineWidth = 1.6;
+  c.beginPath();
+  c.moveTo(x0 + 33, y0 + 8);
+  c.quadraticCurveTo(x0 + 33, y0 + 3, x0 + 38, y0 + 3);
+  c.stroke();
+
+  // cafetera
+  c.fillStyle = "#2f333c";
+  rrect(c, x0 + 62, y0 + 6, 16, 18, 2); c.fill();
+  c.fillStyle = "#7a4a2e";
+  rrect(c, x0 + 64, y0 + 18, 7, 6, 1); c.fill();
+  c.fillStyle = "#c76a4a";
+  c.beginPath(); c.arc(x0 + 70, y0 + 10, 1.6, 0, Math.PI * 2); c.fill();
+
+  // tetera
+  c.fillStyle = "#3b4049";
+  rrect(c, x0 + 86, y0 + 10, 13, 14, 3); c.fill();
+  c.fillStyle = "rgba(255,255,255,.18)";
+  rrect(c, x0 + 88, y0 + 12, 9, 4, 2); c.fill();
+
+  // tarros y botes
+  c.fillStyle = "#7d8790";
+  rrect(c, x0 + 108, y0 + 9, 8, 15, 2); c.fill();
+  rrect(c, x0 + 119, y0 + 11, 7, 13, 2); c.fill();
+}
+
+// Mostrador de recepción con monitor, flexo y planta.
+function pintarMostrador(c) {
+  const x0 = 24 * T, y0 = 0, w = 4 * T;
+  c.fillStyle = "rgba(0,0,0,.5)";
+  rrect(c, x0 + 3, y0 + 5, w - 5, T - 3, 3); c.fill();
+
+  const g = c.createLinearGradient(0, y0, 0, y0 + T);
+  g.addColorStop(0, PAL.maderaTop);
+  g.addColorStop(.4, PAL.madera);
+  g.addColorStop(1, PAL.maderaOsc);
+  c.fillStyle = g;
+  rrect(c, x0, y0 + 2, w - 2, T - 4, 3); c.fill();
+  c.strokeStyle = "rgba(0,0,0,.4)";
+  c.lineWidth = 1;
+  rrect(c, x0 + .5, y0 + 2.5, w - 3, T - 5, 3); c.stroke();
+
+  // monitor
+  const mx0 = x0 + 12, my0 = y0 + 6;
+  c.fillStyle = PAL.marco;
+  rrect(c, mx0, my0, 26, 15, 2); c.fill();
+  const sg = c.createLinearGradient(mx0, my0, mx0, my0 + 12);
+  sg.addColorStop(0, "#a5f2ff");
+  sg.addColorStop(1, "#3aa9c6");
+  c.fillStyle = sg;
+  rrect(c, mx0 + 2, my0 + 2, 22, 11, 1); c.fill();
+  c.fillStyle = "rgba(8,38,58,.5)";
+  for (let i = 0; i < 3; i++) c.fillRect(mx0 + 4, my0 + 4 + i * 2.8, 7 + i * 4, 1.4);
+
+  // flexo
+  c.strokeStyle = "#2b2f3d"; c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(x0 + 56, y0 + 24);
+  c.lineTo(x0 + 56, y0 + 12);
+  c.quadraticCurveTo(x0 + 56, y0 + 7, x0 + 63, y0 + 8);
+  c.stroke();
+  c.fillStyle = "#f4d76a";
+  c.beginPath(); c.arc(x0 + 63, y0 + 8, 2.4, 0, Math.PI * 2); c.fill();
+  const gl = c.createRadialGradient(x0 + 63, y0 + 8, 1, x0 + 63, y0 + 8, 20);
+  gl.addColorStop(0, "rgba(255,220,140,.35)");
+  gl.addColorStop(1, "rgba(255,220,140,0)");
+  c.fillStyle = gl;
+  c.beginPath(); c.arc(x0 + 63, y0 + 8, 20, 0, Math.PI * 2); c.fill();
+
+  // planta
+  c.fillStyle = "#8a5a3c";
+  rrect(c, x0 + 108, y0 + 12, 14, 12, 2); c.fill();
+  c.fillStyle = "#5d8a55";
+  for (let k = 0; k < 5; k++) {
+    const a = -1.9 + k * .45;
+    c.beginPath();
+    c.ellipse(x0 + 115 + Math.cos(a) * 8, y0 + 10 + Math.sin(a) * 5, 7, 3.4, a, 0, Math.PI * 2);
+    c.fill();
+  }
+}
+
+// Elementos fijos: reloj, carteles, pizarra, panel de cables, alfombra.
+function pintarDecoracion(c) {
+  // Alfombra de entrada en recepción
+  c.fillStyle = "rgba(126,88,52,.45)";
+  rrect(c, 22 * T, 2 * T - 18, 2 * T, 16, 4);
+  c.fill();
+  c.strokeStyle = "rgba(240,180,41,.28)";
+  c.lineWidth = 2;
+  rrect(c, 22 * T + 4, 2 * T - 14, 2 * T - 8, 8, 3);
+  c.stroke();
+
+  // Reloj de pared en el pasillo
+  const rx = 1 * T + T / 2, ry = 5 * T + T / 2;
+  c.fillStyle = "rgba(0,0,0,.45)";
+  c.beginPath(); c.arc(rx + 1, ry + 2, 11, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#e8e2d2";
+  c.beginPath(); c.arc(rx, ry, 10, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = "#3a3529"; c.lineWidth = 1.6;
+  c.beginPath(); c.arc(rx, ry, 10, 0, Math.PI * 2); c.stroke();
+  c.strokeStyle = "#2a2733"; c.lineWidth = 1.6; c.lineCap = "round";
+  c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx, ry - 6); c.stroke();
+  c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx + 4.5, ry + 2); c.stroke();
+  c.lineCap = "butt";
+
+  // Pizarra en la sala de reuniones
+  const px = 2 * T + 2, py = 11 * T;
+  c.fillStyle = "rgba(0,0,0,.4)";
+  rrect(c, px + 2, py + 3, T - 4, T * 2, 3); c.fill();
+  c.fillStyle = "#dfe4e6";
+  rrect(c, px, py, T - 4, T * 2, 3); c.fill();
+  c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 1.4;
+  rrect(c, px + .5, py + .5, T - 5, T * 2 - 1, 3); c.stroke();
+  c.strokeStyle = "rgba(60,90,120,.55)"; c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(px + 5, py + 8); c.lineTo(px + T - 12, py + 8); c.stroke();
+  c.beginPath(); c.moveTo(px + 5, py + 15); c.lineTo(px + T - 16, py + 15); c.stroke();
+  c.beginPath(); c.moveTo(px + 5, py + 22); c.lineTo(px + T - 9, py + 22); c.stroke();
+  c.strokeStyle = "rgba(200,80,60,.6)";
+  c.beginPath(); c.moveTo(px + 5, py + 30); c.lineTo(px + T - 14, py + 26); c.stroke();
+
+  // Panel de cableado en la sala de servidores
+  const sx = 27 * T, sy = 11 * T;
+  c.fillStyle = "#23262f";
+  rrect(c, sx, sy, T - 2, T * 2, 3); c.fill();
+  c.strokeStyle = "rgba(0,0,0,.45)"; c.lineWidth = 1.2;
+  rrect(c, sx + .5, sy + .5, T - 3, T * 2 - 1, 3); c.stroke();
+  const cables = ["#c76a4a", "#6fd3e8", "#6fae6a", "#f0b429"];
+  for (let k = 0; k < 4; k++) {
+    c.strokeStyle = cables[k];
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(sx + 5 + k * 5, sy + 4);
+    c.bezierCurveTo(sx + 5 + k * 5, sy + 20, sx + 18 + k * 2, sy + 26, sx + 20 + k * 2, sy + 46);
+    c.stroke();
+  }
+
+  // Marca de inicio en recepción: aquí empieza la presentación
+  pintarInicio(c);
+  // Encimera de la cocina, contra la pared del fondo
+  pintarEncimeraCocina(c);
+  // Mostrador de recepción
+  pintarMostrador(c);
+
+  // Carteles de sala sobre los tabiques
+  const carteles = [
+    { x: 3,  y: 3, txt: "COCINA" },
+    { x: 25, y: 3, txt: "RECEPCIÓN" },
+    { x: 10, y: 8, txt: "REUNIONES" },
+    { x: 18, y: 8, txt: "SERVIDORES" }
+  ];
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  for (const s of carteles) {
+    const bx = s.x * T, by = s.y * T + 8, bw = 2 * T;
+    c.fillStyle = "rgba(0,0,0,.5)";
+    rrect(c, bx + 2, by + 3, bw - 4, 17, 4); c.fill();
+    const pg = c.createLinearGradient(0, by, 0, by + 17);
+    pg.addColorStop(0, "#f2ecdd");
+    pg.addColorStop(1, "#cbc3b0");
+    c.fillStyle = pg;
+    rrect(c, bx, by, bw - 2, 17, 4); c.fill();
+    c.strokeStyle = "rgba(0,0,0,.45)"; c.lineWidth = 1;
+    rrect(c, bx + .5, by + .5, bw - 3, 16, 4); c.stroke();
+    c.fillStyle = "#2f2a20";
+    c.font = "bold 10px ui-sans-serif, system-ui, sans-serif";
+    c.fillText(s.txt, bx + (bw - 2) / 2, by + 9);
+  }
+  c.textAlign = "start";
+  c.textBaseline = "alphabetic";
+}
+
+// Mobiliario: mesas de trabajo, mesas de reunión y armarios de servidor.
+function pintarMuebles(c) {
+  for (const [mx, my, tipo] of MUEBLES) {
+    if (tipo === "mesa") {
+      if (zonaDe(mx, my) === "reunion") pintarMesaReunion(c, mx, my);
+      else pintarMesa(c, mx, my);
+    } else {
+      pintarRack(c, mx, my);
+    }
+  }
+}
+
+// Puesto de trabajo: tablero, monitor encendido, teclado, taza y silla.
+function pintarMesa(c, mx, my) {
+  const x = mx * T, y = my * T, w = 2 * T;
+
+  c.fillStyle = "rgba(0,0,0,.45)";
+  rrect(c, x + 3, y + 6, w - 4, T - 4, 5); c.fill();
+
+  const g = c.createLinearGradient(0, y, 0, y + T);
+  g.addColorStop(0, PAL.maderaTop);
+  g.addColorStop(.45, PAL.madera);
+  g.addColorStop(1, PAL.maderaOsc);
+  c.fillStyle = g;
+  rrect(c, x, y + 2, w - 2, T - 6, 4); c.fill();
+
+  c.strokeStyle = "rgba(0,0,0,.16)";
+  c.lineWidth = 1;
+  for (let v = 0; v < 3; v++) {
+    const vy = y + 8 + v * 6;
+    c.beginPath();
+    c.moveTo(x + 3, vy);
+    c.bezierCurveTo(x + w * .3, vy + 1.6, x + w * .65, vy - 1.6, x + w - 5, vy);
+    c.stroke();
+  }
+  c.strokeStyle = "rgba(0,0,0,.4)";
+  c.lineWidth = 1;
+  rrect(c, x + .5, y + 2.5, w - 3, T - 7, 4); c.stroke();
+
+  // monitor
+  const mx0 = x + w / 2 - 12, my0 = y + 3;
+  c.fillStyle = "rgba(0,0,0,.5)";
+  rrect(c, mx0 + 1, my0 + 2, 24, 14, 2); c.fill();
+  c.fillStyle = PAL.marco;
+  rrect(c, mx0, my0, 24, 14, 2); c.fill();
+  const sg = c.createLinearGradient(mx0, my0, mx0, my0 + 11);
+  sg.addColorStop(0, "#a5f2ff");
+  sg.addColorStop(1, "#3aa9c6");
+  c.fillStyle = sg;
+  rrect(c, mx0 + 2, my0 + 2, 20, 10, 1); c.fill();
+  c.fillStyle = "rgba(8,38,58,.55)";
+  for (let i = 0; i < 3; i++) {
+    c.fillRect(mx0 + 4, my0 + 3.5 + i * 2.6, 5 + hash(mx, my, i) * 11, 1.4);
+  }
+  const glow = c.createRadialGradient(mx0 + 12, my0 + 7, 2, mx0 + 12, my0 + 7, 30);
+  glow.addColorStop(0, "rgba(130,220,255,.20)");
+  glow.addColorStop(1, "rgba(130,220,255,0)");
+  c.fillStyle = glow;
+  c.beginPath(); c.arc(mx0 + 12, my0 + 7, 30, 0, Math.PI * 2); c.fill();
+
+  // teclado
+  c.fillStyle = "#31343f";
+  rrect(c, mx0 + 3, y + T - 9, 18, 5, 1); c.fill();
+  c.fillStyle = "rgba(255,255,255,.08)";
+  for (let k = 0; k < 7; k++) c.fillRect(mx0 + 5 + k * 2.3, y + T - 7.5, 1.4, 1.4);
+
+  // taza
+  c.fillStyle = "#6d5340";
+  c.beginPath(); c.arc(x + w - 10, y + T - 9, 2.8, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#2c2019";
+  c.beginPath(); c.arc(x + w - 10, y + T - 9, 1.7, 0, Math.PI * 2); c.fill();
+
+  // silla
+  c.fillStyle = "#3d3947";
+  rrect(c, x + w / 2 - 7, y + T - 6, 14, 6, 3); c.fill();
+  c.fillStyle = "#4a4553";
+  rrect(c, x + w / 2 - 7, y + T - 8, 14, 3, 1.5); c.fill();
+}
+
+// Mesa de reunión: tablero largo con sillas alrededor.
+function pintarMesaReunion(c, mx, my) {
+  const x = mx * T, y = my * T, w = 2 * T;
+
+  c.fillStyle = "rgba(0,0,0,.45)";
+  rrect(c, x + 3, y + 10, w - 4, T - 5, 5); c.fill();
+
+  // sillas: dos arriba y dos abajo, junto a los lados largos
+  const silla = (sx, sy, arriba) => {
+    c.fillStyle = "#403a4c";
+    rrect(c, sx, sy, 15, 8, 3); c.fill();
+    c.fillStyle = "#565064";
+    rrect(c, sx + 1, sy + (arriba ? 0 : 5), 13, 3, 1.5); c.fill();
+    c.fillStyle = "rgba(0,0,0,.35)";
+    rrect(c, sx + 3, sy + (arriba ? 6 : 1), 9, 2, 1); c.fill();
+  };
+  silla(x + 7, y + 1, true);
+  silla(x + 26, y + 1, true);
+  silla(x + 7, y + T - 9, false);
+  silla(x + 26, y + T - 9, false);
+
+  // tablero
+  const g = c.createLinearGradient(0, y + 6, 0, y + T - 6);
+  g.addColorStop(0, PAL.maderaTop);
+  g.addColorStop(.45, PAL.madera);
+  g.addColorStop(1, PAL.maderaOsc);
+  c.fillStyle = g;
+  rrect(c, x, y + 6, w - 2, T - 12, 4); c.fill();
+  c.strokeStyle = "rgba(0,0,0,.45)";
+  c.lineWidth = 1.2;
+  rrect(c, x + .5, y + 6.5, w - 3, T - 13, 4); c.stroke();
+  c.strokeStyle = "rgba(0,0,0,.13)";
+  c.lineWidth = 1;
+  for (let v = 0; v < 2; v++) {
+    const vy = y + 11 + v * 9;
+    c.beginPath();
+    c.moveTo(x + 3, vy);
+    c.bezierCurveTo(x + w * .3, vy + 1.5, x + w * .65, vy - 1.5, x + w - 5, vy);
+    c.stroke();
+  }
+
+  // objetos sobre la mesa: vaso y hoja de papel
+  c.fillStyle = "#d7eef2";
+  c.beginPath(); c.arc(x + w / 2 - 5, y + 13, 3, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "rgba(255,255,255,.35)";
+  c.beginPath(); c.arc(x + w / 2 - 6, y + 12, 1.1, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#efe9da";
+  c.save();
+  c.translate(x + w / 2 + 3, y + 15);
+  c.rotate(-.12);
+  rrect(c, -4, -6, 9, 12, 1); c.fill();
+  c.restore();
+  c.strokeStyle = "rgba(70,70,95,.4)"; c.lineWidth = .8;
+  for (let l = 0; l < 4; l++) {
+    c.beginPath();
+    c.moveTo(x + w / 2, y + 12 + l * 2.4);
+    c.lineTo(x + w / 2 + 6, y + 12 + l * 2.4);
+    c.stroke();
+  }
+}
+
+
+// Armario de servidor: dos módulos con rejillas, tiradores y LEDs.
+function pintarRack(c, mx, my) {
+  for (let i = 0; i < 2; i++) {
+    const cx = mx * T + i * T, cy = my * T;
+
+    // sombra proyectada
+    c.fillStyle = "rgba(0,0,0,.55)";
+    rrect(c, cx + 4, cy + 5, T - 5, T - 3, 3); c.fill();
+
+    // cuerpo
+    const g = c.createLinearGradient(0, cy, 0, cy + T);
+    g.addColorStop(0, PAL.metalTop);
+    g.addColorStop(.28, PAL.metal);
+    g.addColorStop(1, PAL.metalOsc);
+    c.fillStyle = g;
+    rrect(c, cx, cy, T - 2, T - 2, 3); c.fill();
+
+    // cara superior (perspectiva): tapa clara
+    c.fillStyle = "rgba(255,255,255,.1)";
+    rrect(c, cx + 2, cy + 2, T - 6, 6, 2); c.fill();
+    c.strokeStyle = "rgba(255,255,255,.14)";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(cx + 3, cy + 8.5);
+    c.lineTo(cx + T - 5, cy + 8.5);
+    c.stroke();
+
+    // rejillas de ventilación
+    c.fillStyle = "rgba(0,0,0,.5)";
+    for (let k = 0; k < 4; k++) {
+      rrect(c, cx + 5, cy + 12 + k * 4, T - 11, 2, 1); c.fill();
+    }
+    // tirador lateral
+    c.fillStyle = "rgba(255,255,255,.16)";
+    rrect(c, cx + T - 7, cy + 11, 2, 16, 1); c.fill();
+
+    // marco
+    c.strokeStyle = "rgba(0,0,0,.5)";
+    c.lineWidth = 1.2;
+    rrect(c, cx + .5, cy + .5, T - 3, T - 3, 3); c.stroke();
+
+    // base de los LEDs (la parte viva se repinta en la capa dinámica)
+    c.fillStyle = "rgba(255,255,255,.14)";
+    c.beginPath(); c.arc(cx + 7, cy + T - 7, 1.7, 0, Math.PI * 2); c.fill();
+  }
+}
+
+
+// Viñeteado general.
+function pintarVineta(c) {
+  const g = c.createRadialGradient(W / 2, H / 2, H * .46, W / 2, H / 2, H * .96);
+  g.addColorStop(0, "rgba(0,0,0,0)");
+  g.addColorStop(1, "rgba(0,0,0,.42)");
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+}
+
+/* =====================================================================
+   Capa dinámica: NPC, jugador y distintivos
+   ===================================================================== */
+
+const PIELES = ["#e8c9a8", "#f0d2b0", "#d9b393", "#c99f7d", "#efd0ae"];
+
+// Posicion del jugador en tiles, ya interpolada.
+function tileJugador() {
+  return [Math.floor(ESTADO.fx / T + .5), Math.floor(ESTADO.fy / T + .5)];
+}
+
+function dirHacia(desde, hasta) {
+  const dx = hasta[0] - desde[0], dy = hasta[1] - desde[1];
+  if (Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? "left" : "right";
+  return dy < 0 ? "up" : "down";
+}
+
+function dibujarPersonaje(c, x, y, o) {
+  const cx = x + T / 2;
+  const cuerpo = o.cuerpo, pelo = o.pelo;
+
+  // --- sombra en el suelo
+  c.fillStyle = "rgba(0,0,0,.4)";
+  c.beginPath();
+  c.ellipse(cx, y + T - 2, 8, 3, 0, 0, Math.PI * 2);
+  c.fill();
+
+  // --- ciclo de pasos: las piernas alternan al andar
+  const anda = !!o.caminando;
+  const osc = anda ? Math.sin(o.paso) : 0;
+  const balanceo = anda ? -Math.abs(osc) * .8 : 0;
+
+  // --- piernas y zapatos
+  const pantalon = mezcla(cuerpo, "#181420", .62);
+  const piernas = [[-4.9, osc * 2.2], [1.3, -osc * 2.2]];
+  for (const [dx, dy] of piernas) {
+    c.fillStyle = pantalon;
+    rrect(c, cx + dx, y + 19.5 + dy, 3.6, 8, 1.7);
+    c.fill();
+    c.strokeStyle = "rgba(8,6,14,.72)";
+    c.lineWidth = 1;
+    c.stroke();
+    c.fillStyle = "#241f30";
+    rrect(c, cx + dx - .9, y + 26 + dy, 5.2, 3.4, 1.4);
+    c.fill();
+  }
+
+  // --- brazos (contrarios a las piernas)
+  const manga = mezcla(cuerpo, "#000000", .16);
+  const brazos = [[-10.4, -osc * 1.7], [6, osc * 1.7]];
+  for (const [dx, dy] of brazos) {
+    c.fillStyle = manga;
+    rrect(c, cx + dx, y + 13.5 + dy, 4.6, 8.6, 2.2);
+    c.fill();
+    c.strokeStyle = "rgba(8,6,14,.72)";
+    c.lineWidth = 1;
+    c.stroke();
+    // mano
+    c.fillStyle = o.piel;
+    c.beginPath();
+    c.arc(cx + dx + 2.3, y + 23 + dy, 2.1, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = "rgba(8,6,14,.55)";
+    c.lineWidth = .9;
+    c.stroke();
+  }
+
+  // --- torso
+  const g = c.createLinearGradient(0, y + 13, 0, y + 23);
+  g.addColorStop(0, mezcla(cuerpo, "#ffffff", .24));
+  g.addColorStop(.55, cuerpo);
+  g.addColorStop(1, mezcla(cuerpo, "#000000", .42));
+  c.fillStyle = g;
+  rrect(c, cx - 7, y + 12.5 + balanceo, 14, 10.5, 4);
+  c.fill();
+  c.strokeStyle = "rgba(8,6,14,.8)";
+  c.lineWidth = 1.4;
+  c.stroke();
+
+  // --- cuello
+  c.fillStyle = mezcla(o.piel, "#000000", .26);
+  rrect(c, cx - 2.2, y + 10.5 + balanceo, 4.4, 3.2, 1.2);
+  c.fill();
+
+  // --- cabeza
+  c.fillStyle = o.piel;
+  c.beginPath();
+  c.arc(cx, y + 8.5 + balanceo, 6.4, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = "rgba(8,6,14,.8)";
+  c.lineWidth = 1.2;
+  c.stroke();
+
+  // --- pelo: cuatro variantes segun el nombre
+  const estilo = Math.floor(hash(x, y, 11) * 4);
+  c.fillStyle = pelo;
+  c.beginPath();
+  c.arc(cx, y + 7.8 + balanceo, 6.6, Math.PI, Math.PI * 2);
+  c.fill();
+  if (estilo === 1) {                       // melena
+    c.fillRect(cx - 6.6, y + 7 + balanceo, 3, 8);
+    c.fillRect(cx + 3.6, y + 7 + balanceo, 3, 8);
+  } else if (estilo === 2) {                // mono
+    c.beginPath();
+    c.arc(cx, y + 1.4 + balanceo, 3.1, 0, Math.PI * 2);
+    c.fill();
+  } else if (estilo === 3) {                // rizado
+    c.beginPath(); c.arc(cx - 4.4, y + 4.6 + balanceo, 2.7, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(cx + 4.4, y + 4.6 + balanceo, 2.7, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(cx, y + 2.4 + balanceo, 2.7, 0, Math.PI * 2); c.fill();
+  }
+
+  // --- ojos segun la direccion
+  const dx = o.dir === "left" ? -1.7 : o.dir === "right" ? 1.7 : 0;
+  c.fillStyle = PAL.tinta;
+  if (dx !== 0) {
+    // de perfil: el ojo se va hacia el lado al que mira
+    c.beginPath(); c.arc(cx + dx * 1.35, y + 9.6 + balanceo, 1.3, 0, Math.PI * 2); c.fill();
+  } else {
+    c.beginPath(); c.arc(cx - 2.3, y + 9.6 + balanceo, 1.2, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(cx + 2.3, y + 9.6 + balanceo, 1.2, 0, Math.PI * 2); c.fill();
+  }
+
+  // --- accesorios por rol
+  if (o.acc === "gafas") {
+    c.strokeStyle = "rgba(24,22,34,.95)";
+    c.lineWidth = 1.3;
+    c.beginPath(); c.arc(cx - 2.3, y + 9.6 + balanceo, 2.3, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(cx + 2.3, y + 9.6 + balanceo, 2.3, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.moveTo(cx - .2, y + 9.6 + balanceo); c.lineTo(cx + .2, y + 9.6 + balanceo); c.stroke();
+  } else if (o.acc === "auricular") {
+    c.strokeStyle = "#2c3040";
+    c.lineWidth = 2;
+    c.beginPath(); c.arc(cx, y + 7 + balanceo, 7.6, Math.PI * 1.12, Math.PI * 1.88); c.stroke();
+    c.fillStyle = "#2c3040";
+    rrect(c, cx - 9.2, y + 5.6 + balanceo, 2.6, 4.4, 1.2); c.fill();
+    rrect(c, cx + 6.6, y + 5.6 + balanceo, 2.6, 4.4, 1.2); c.fill();
+  } else if (o.acc === "gorra") {
+    c.fillStyle = mezcla(pelo, "#000000", .2);
+    c.beginPath(); c.arc(cx, y + 7.6 + balanceo, 6.8, Math.PI, Math.PI * 2); c.fill();
+    // visera hacia la direccion de la mirada
+    const vx = o.dir === "left" ? -9 : o.dir === "right" ? 2 : -3;
+    c.fillRect(cx + vx, y + 6.4 + balanceo, 7, 2.4);
+  } else if (o.acc === "credencial") {
+    c.fillStyle = "#e8e2d2";
+    rrect(c, cx - 2.4, y + 16.5, 4.8, 5.6, 1.2); c.fill();
+    c.fillStyle = "#4a6fa5";
+    c.fillRect(cx - 1.4, y + 17.6, 2.8, 2.2);
+  } else if (o.acc === "delantal") {
+    c.fillStyle = "#ded8c8";
+    rrect(c, cx - 6.2, y + 16.5, 12.4, 7.5, 2); c.fill();
+    c.fillStyle = "rgba(0,0,0,.16)";
+    c.fillRect(cx - 6.2, y + 16.5, 12.4, 1.4);
+  }
+}
+
+
+const ACCESORIO = {
+  compañero: "gorra",
+  compañera: null,
+  recepción: "credencial",
+  jefe: "gafas",
+  cocina: "delantal",
+  sistemas: "auricular",
+  seguridad: "gorra"
+};
+
+function dibujarNPC(n) {
+  const [nx, ny, , rol] = n;
+  const c = ROLES[rol] || ROLES["compañero"];
+  const dir = dirHacia([nx, ny], tileJugador());
+  // pelo con un matiz propio de cada uno, para que no sean gemelos
+  const pelo = mezcla(c.pelo, "#3a2a18", hash(nx, ny, 21) * .22);
+  dibujarPersonaje(ctx, nx * T, ny * T, {
+    cuerpo: c.color,
+    pelo: pelo,
+    piel: PIELES[Math.floor(hash(nx, ny, 5) * PIELES.length)],
+    dir: dir,
+    acc: ACCESORIO[rol] || null,
+    caminando: false,
+    paso: 0
+  });
+}
+
+// Distintivo flotante sobre el NPC de cada incidente. El numero no desaparece
+// al leerlo: los ya leidos se marcan en verde.
+function dibujarDistintivo(n) {
+  // En recepcion, hasta que se lea la presentacion, manda la placa de INICIO.
+  if (!ESTADO.leidaIntro && n[2] === "Nuria") return;
+  const inc = INCIDENTES.find(i => i.npc === n[2]);
+  if (!inc) return;
+  const leido = ESTADO.hechos.has(inc.num);
+
+  const cx = n[0] * T + T / 2;
+  const cy = n[1] * T - 11 + Math.sin((ESTADO.t || 0) / 380) * 2.5;
+
+  ctx.fillStyle = "rgba(0,0,0,.4)";
+  ctx.beginPath();
+  ctx.ellipse(cx + 1, cy + 2, 11, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const g = ctx.createLinearGradient(0, cy - 11, 0, cy + 11);
+  if (leido) {
+    g.addColorStop(0, "#a8e39a");
+    g.addColorStop(1, "#4f9a47");
+  } else {
+    g.addColorStop(0, "#ffd979");
+    g.addColorStop(1, "#e0a028");
+  }
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 10.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = leido ? "rgba(12,44,12,.6)" : "rgba(40,28,8,.55)";
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // rabito del globo
+  ctx.fillStyle = leido ? "#4f9a47" : "#e0a028";
+  ctx.beginPath();
+  ctx.moveTo(cx - 4, cy + 8);
+  ctx.lineTo(cx, cy + 14);
+  ctx.lineTo(cx + 4, cy + 8);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = leido ? "#102a10" : "#2a1e08";
+  ctx.font = "bold 13px ui-sans-serif, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(inc.num), cx, cy + .5);
+  ctx.textAlign = "start";
+  ctx.textBaseline = "alphabetic";
+}
+
+// Placa de INICIO sobre recepcion mientras no se haya leido la presentacion.
+function dibujarInicio() {
+  if (ESTADO.leidaIntro) return;
+  const n = NPCS.find(m => m[2] === "Nuria");
+  if (!n) return;
+  const cx = n[0] * T + T / 2;
+  const cy = n[1] * T - 13 + Math.sin((ESTADO.t || 0) / 420) * 2;
+
+  // resplandor
+  const gl = ctx.createRadialGradient(cx, cy, 4, cx, cy, 26);
+  gl.addColorStop(0, "rgba(255,205,110,.35)");
+  gl.addColorStop(1, "rgba(255,205,110,0)");
+  ctx.fillStyle = gl;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(0,0,0,.5)";
+  rrect(ctx, cx - 22, cy - 5, 44, 19, 5); ctx.fill();
+  const pg = ctx.createLinearGradient(0, cy - 9, 0, cy + 9);
+  pg.addColorStop(0, "#ffd979");
+  pg.addColorStop(1, "#e0a028");
+  ctx.fillStyle = pg;
+  rrect(ctx, cx - 24, cy - 9, 44, 18, 5); ctx.fill();
+  ctx.strokeStyle = "rgba(60,40,10,.5)";
+  ctx.lineWidth = 1.4;
+  rrect(ctx, cx - 23.3, cy - 8.3, 42.6, 16.6, 5); ctx.stroke();
+
+  ctx.fillStyle = "#2a1e08";
+  ctx.font = "bold 9px ui-sans-serif, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("INICIO", cx, cy + .5);
+  ctx.textAlign = "start";
+  ctx.textBaseline = "alphabetic";
+}
+
+function dibujarJugador() {
+  const x = ESTADO.fx, y = ESTADO.fy;
+
+  // aro de luz bajo los pies
+  const cx = x + T / 2;
+  const g = ctx.createRadialGradient(cx, y + T - 4, 2, cx, y + T - 4, 18);
+  g.addColorStop(0, "rgba(240,180,41,.34)");
+  g.addColorStop(1, "rgba(240,180,41,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(cx, y + T - 4, 18, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  dibujarPersonaje(ctx, x, y, {
+    cuerpo: "#e07a4f",
+    pelo: "#3a2a1c",
+    piel: "#f0d2b0",
+    dir: ESTADO.dir,
+    acc: null,
+    caminando: !!ESTADO.moviendo,
+    paso: ESTADO.paso
+  });
+
+  // marca de "aquí estás" si hay alguien delante
+  if (ESTADO.npcCerca) {
+    const bx = cx, by = y - 3 + Math.sin((ESTADO.t || 0) / 300) * 1.2;
+    ctx.fillStyle = "rgba(240,180,41,.9)";
+    ctx.beginPath();
+    ctx.moveTo(bx - 4, by - 6);
+    ctx.lineTo(bx + 4, by - 6);
+    ctx.lineTo(bx, by - 1);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+// LEDs de los armarios de servidor: parpadean.
+function dibujarLEDS() {
+  const t = ESTADO.t || 0;
+  for (const [mx, my, tipo] of MUEBLES) {
+    if (tipo !== "rack") continue;
+    for (let i = 0; i < 2; i++) {
+      const cx = mx * T + i * T + 7, cy = my * T + T - 7;
+      const fases = [[0, "#6fae6a"], [1400, "#f0b429"], [2600, "#6fae6a"]];
+      for (const [fase, color] of fases) {
+        const v = Math.sin((t + fase + mx * 40 + i * 300) / 500);
+        if (v < .1) continue;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(cx + (fase / 1400) * 14, cy, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = mezcla(color, "#ffffff", .5);
+        ctx.beginPath();
+        ctx.arc(cx + (fase / 1400) * 14, cy, .9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+}
+
+function dibujar() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(escenario, 0, 0);
+  ctx.save();
+  ctx.translate(-OX, -OY);
+  dibujarLEDS();
+  NPCS.forEach(dibujarNPC);
+  NPCS.forEach(dibujarDistintivo);
+  dibujarInicio();
+  dibujarJugador();
+  ctx.restore();
+}
+
+/* =====================================================================
+   Movimiento y diálogo
+   ===================================================================== */
+
+const DELTAS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+// Velocidad: casillas por segundo. El movimiento se interpola entre casillas
+// para que el becario deslice en vez de saltar de cuadro en cuadro.
+const VELOCIDAD = 6.5;
+
+// Arranca un tramo. Devuelve true si el becario se ha puesto en marcha.
+function mover(dir) {
+  if (ESTADO.enDialogo) return false;
+  if (!DELTAS[dir]) return false;
+  if (ESTADO.moviendo) { ESTADO.cola = dir; return false; }
+
+  ESTADO.dir = dir;
+  const [dx, dy] = DELTAS[dir];
+  const nx = ESTADO.px + dx, ny = ESTADO.py + dy;
+  if (esPared(nx, ny)) return false;
+  if (BLOQUEOS.has(nx + "," + ny)) return false;
+  if (npcEn(nx, ny)) return false;
+
+  ESTADO.px = nx; ESTADO.py = ny;
+  ESTADO.moviendo = {
+    dir: dir,
+    x0: ESTADO.fx, y0: ESTADO.fy,
+    x1: nx * T, y1: ny * T,
+    t0: ESTADO.t || performance.now(),
+    dur: 1000 / VELOCIDAD
+  };
+  return true;
+}
+
+// Avanza la interpolación del movimiento y encadena el siguiente tramo.
+function actualizarMovimiento(ts) {
+  const m = ESTADO.moviendo;
+  if (m) {
+    const p = Math.min(1, (ts - m.t0) / m.dur);
+    // Interpolación lineal: la velocidad es constante, así al mantener una
+    // tecla se encadenan las casillas sin frenarse entre una y otra.
+    const antesX = ESTADO.fx, antesY = ESTADO.fy;
+    ESTADO.fx = m.x0 + (m.x1 - m.x0) * p;
+    ESTADO.fy = m.y0 + (m.y1 - m.y0) * p;
+    // ciclo de pasos: avanza con la distancia recorrida
+    ESTADO.paso += Math.hypot(ESTADO.fx - antesX, ESTADO.fy - antesY) / (T * 0.5);
+    if (p >= 1) {
+      ESTADO.fx = m.x1;
+      ESTADO.fy = m.y1;
+      ESTADO.moviendo = null;
+      if (ESTADO.cola) { const d = ESTADO.cola; ESTADO.cola = null; mover(d); }
+    }
+    return;
+  }
+  // Mientras haya una tecla de dirección pulsada, se sigue avanzando.
+  if (!ESTADO.enDialogo) {
+    for (const d of ESTADO.teclas) {
+      if (mover(d)) break;
+    }
+  }
+}
+
+function buscarNPCCerca() {
+  const [tx, ty] = tileJugador();
+  const d = DELTAS[ESTADO.dir];
+  const n = npcEn(tx + d[0], ty + d[1]);
+  ESTADO.npcCerca = n || null;
+  return n;
+}
+
+function incidenteDe(npc) {
+  if (!npc) return null;
+  return INCIDENTES.find(i => i.npc === npc[2] && !ESTADO.hechos.has(i.num)) || null;
+}
+
+function abrirDialogo(inc) {
+  // Se sueltan las teclas y se anula el paso en curso: al cerrar el dialogo
+  // el becario se queda justo donde se abrio.
+  ESTADO.teclas.clear();
+  ESTADO.cola = null;
+  if (ESTADO.moviendo) {
+    ESTADO.fx = ESTADO.moviendo.x1;
+    ESTADO.fy = ESTADO.moviendo.y1;
+    ESTADO.moviendo = null;
+  }
+  ESTADO.enDialogo = true;
+  ESTADO.incidente = inc;
+  ESTADO.pagina = 0;
+  ESTADO.modo = "incidente";
+  dlgTitle.textContent = "Incidente " + inc.num + " — " + inc.titulo;
+  dlgTag.textContent = "Incidente";
+  dlg.classList.add("open");
+  pintarPagina();
+}
+
+function abrirIntroduccion() {
+  // Se sueltan las teclas y se anula el paso en curso: al cerrar el dialogo
+  // el becario se queda justo donde se abrio.
+  ESTADO.teclas.clear();
+  ESTADO.cola = null;
+  if (ESTADO.moviendo) {
+    ESTADO.fx = ESTADO.moviendo.x1;
+    ESTADO.fy = ESTADO.moviendo.y1;
+    ESTADO.moviendo = null;
+  }
+  ESTADO.enDialogo = true;
+  ESTADO.incidente = null;
+  ESTADO.pagina = 0;
+  ESTADO.modo = "intro";
+  dlgTitle.textContent = "Incidentes de Git";
+  dlgTag.textContent = ESTADO.leidaIntro ? "Ya te lo he contado" : "Taller";
+  dlg.classList.add("open");
+  pintarPagina();
+}
+
+function pintarPagina() {
+  const pag = ESTADO.modo === "intro"
+    ? INTRODUCCION[ESTADO.pagina]
+    : ESTADO.incidente.páginas[ESTADO.pagina];
+  const total = ESTADO.modo === "intro" ? INTRODUCCION.length : ESTADO.incidente.páginas.length;
+  dlgBody.innerHTML = "<h3>" + pag.h + "</h3>" + pag.c;
+  dlgBody.scrollTop = 0;
+  dlgCount.textContent = "Parte " + (ESTADO.pagina + 1) + " de " + total;
+  dlgNext.textContent = ESTADO.pagina === total - 1 ? "Cerrar" : "Continuar";
+}
+
+function cerrarDialogo() {
+  if (ESTADO.modo === "incidente" && ESTADO.incidente) {
+    ESTADO.hechos.add(ESTADO.incidente.num);
+  }
+  if (ESTADO.modo === "intro") {
+    ESTADO.leidaIntro = true;
+  }
+  dlg.classList.remove("open");
+  ESTADO.enDialogo = false;
+  ESTADO.incidente = null;
+  actualizarHUD();
+}
+
+function siguientePagina() {
+  if (ESTADO.enDialogo === false) return;
+  const total = ESTADO.modo === "intro" ? INTRODUCCION.length : ESTADO.incidente.páginas.length;
+  if (ESTADO.pagina < total - 1) {
+    ESTADO.pagina++;
+    pintarPagina();
+  } else {
+    cerrarDialogo();
+  }
+}
+
+// Mensaje puntual en el HUD (dura unos segundos).
+function avisar(texto) {
+  ESTADO.aviso = texto;
+  ESTADO.avisoT = ESTADO.t || performance.now();
+}
+
+function actualizarHUD() {
+  const [tx, ty] = tileJugador();
+  const z = zonaDe(tx, ty);
+  hudZone.textContent = z ? ZONAS[z].nombre : "Pasillo de las workstations";
+  hudDone.textContent = ESTADO.hechos.size;
+
+  // Pista de la barra inferior. El orden importa: primero el aviso puntual,
+  // despues la guia a recepcion y por ultimo lo que tenga que ver con el NPC
+  // que el becario tiene delante.
+  let pista, destacar = false;
+  if (ESTADO.aviso && (ESTADO.t || 0) - ESTADO.avisoT < 3600) {
+    pista = ESTADO.aviso;
+    destacar = true;
+  } else if (!ESTADO.leidaIntro) {
+    // Antes de empezar: la presentacion se hace en recepcion.
+    pista = "★ Presenta el taller en recepción: habla con Nuria";
+    destacar = true;
+  } else {
+    const n = buscarNPCCerca();
+    if (n) {
+      const inc = incidenteDe(n);
+      pista = inc
+        ? "Hablar con " + n[2] + ": incidente " + inc.num
+        : "Hablar con " + n[2];
+    } else {
+      const pendientes = INCIDENTES.filter(i => !ESTADO.hechos.has(i.num)).length;
+      pista = pendientes
+        ? "Quedan " + pendientes + " incidentes por leer"
+        : "Has leído todos los incidentes";
+    }
+  }
+  hudHint.textContent = pista;
+  hudHint.classList.toggle("destacado", destacar);
+
+  if (ESTADO.hechos.size === INCIDENTES.length) {
+    const lista = document.getElementById("finalList");
+    lista.innerHTML = INCIDENTES
+      .map(i => "<li>Incidente " + i.num + " — " + i.titulo + "</li>")
+      .join("");
+    document.getElementById("final").classList.add("open");
+  }
+}
+
+function interactuar() {
+  if (ESTADO.enDialogo) return;
+  const n = buscarNPCCerca();
+  if (!n) return;
+
+  // Nuria, en recepción, presenta el taller. Al volver a hablar con ella se
+  // repite la presentación, nunca el texto de otro incidente.
+  if (n[2] === PRESENTADOR) {
+    abrirIntroduccion();
+    return;
+  }
+
+  // Antes de empezar, la presentación se hace en recepción.
+  if (!ESTADO.leidaIntro) {
+    avisar("La presentación del taller se hace en recepción: habla con Nuria.");
+    actualizarHUD();
+    return;
+  }
+
+  const inc = incidenteDe(n);
+  if (inc) {
+    abrirDialogo(inc);
+  } else {
+    // Ya leído: el NPC te repite de qué va el incidente que le tocaba.
+    const leido = INCIDENTES.find(i => i.npc === n[2]);
+    if (leido) {
+      ESTADO.incidente = leido;
+      ESTADO.pagina = 0;
+      ESTADO.modo = "incidente";
+      ESTADO.enDialogo = true;
+      dlgTitle.textContent = "Incidente " + leido.num + " — " + leido.titulo;
+      dlgTag.textContent = "Ya leído";
+      dlg.classList.add("open");
+      pintarPagina();
+    }
+  }
+}
+
+/* =====================================================================
+   Controles
+   ===================================================================== */
+
+const TECLAS = {
+  ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
+  w: "up", s: "down", a: "left", d: "right",
+  W: "up", S: "down", A: "left", D: "right"
+};
+
+document.addEventListener("keydown", ev => {
+  if (ESTADO.enDialogo) {
+    if (ev.key === "Escape") { ev.preventDefault(); cerrarDialogo(); }
+    else if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); siguientePagina(); }
+    return;
+  }
+  if (TECLAS[ev.key]) {
+    ev.preventDefault();
+    ESTADO.teclas.add(TECLAS[ev.key]);
+    mover(TECLAS[ev.key]);
+    return;
+  }
+  if (ev.key === " " || ev.key === "Enter") {
+    ev.preventDefault();
+    interactuar();
+  }
+});
+
+document.addEventListener("keyup", ev => { if (TECLAS[ev.key]) ESTADO.teclas.delete(TECLAS[ev.key]); });
+window.addEventListener("blur", () => { ESTADO.teclas.clear(); ESTADO.cola = null; });
+
+dlgNext.addEventListener("click", siguientePagina);
+dlgClose.addEventListener("click", cerrarDialogo);
+dlg.addEventListener("click", ev => { if (ev.target === dlg) cerrarDialogo(); });
+
+document.querySelectorAll("#pad button[data-dir]").forEach(b => {
+  const dir = b.dataset.dir;
+  const soltar = () => { ESTADO.teclas.delete(dir); };
+  b.addEventListener("pointerdown", ev => {
+    ev.preventDefault();
+    ESTADO.teclas.add(dir);
+    mover(dir);
+  });
+  b.addEventListener("pointerup", soltar);
+  b.addEventListener("pointerleave", soltar);
+  b.addEventListener("pointercancel", soltar);
+});
+
+document.getElementById("btnAct").addEventListener("click", interactuar);
+
+// Pantalla completa: el juego ocupa toda la pantalla del navegador.
+const btnFull = document.getElementById("btnFull");
+function pintarBotonFull() {
+  const dentro = !!document.fullscreenElement;
+  btnFull.textContent = dentro ? "⛶" : "⛶";
+  btnFull.title = dentro ? "Salir de pantalla completa" : "Pantalla completa";
+  btnFull.setAttribute("aria-label", btnFull.title);
+}
+btnFull.addEventListener("click", () => {
+  if (document.fullscreenElement) {
+    if (document.exitFullscreen) document.exitFullscreen();
+  } else if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+});
+document.addEventListener("fullscreenchange", pintarBotonFull);
+document.addEventListener("webkitfullscreenchange", pintarBotonFull);
+pintarBotonFull();
+
+/* =====================================================================
+   Arranque
+   ===================================================================== */
+
+// Posición continua inicial (coincide con la casilla de salida).
+ESTADO.fx = ESTADO.px * T;
+ESTADO.fy = ESTADO.py * T;
+
+construirEscenario();
+actualizarHUD();
+
+// Bucle único: mueve al becario, refresca el HUD y repinta.
+// La capa estática está en un lienzo aparte, así que esto es barato.
+function bucle(ts) {
+  ESTADO.t = ts;
+  actualizarMovimiento(ts);
+  actualizarHUD();
+  dibujar();
+  requestAnimationFrame(bucle);
+}
+requestAnimationFrame(bucle);
+</script>
+</body>
+</html>

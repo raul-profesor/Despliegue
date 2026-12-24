@@ -53,7 +53,7 @@ Abre una terminal y situate en el directorio donde quieras guardar el laboratori
 ```bash
 cd ~
 git clone https://github.com/raul-profesor/UD5-Git_troubleshooting.git
-cd Ejercicios_troubleshooting_Git
+cd UD5-Git_troubleshooting
 ```
 
 Comprueba que el directorio contiene el repositorio:
@@ -169,7 +169,7 @@ Si todas las comprobaciones son correctas, el montaje esta terminado.
 Mantente en la raiz del repositorio y vuelve a `main` antes de preparar cada incidente:
 
 ```bash
-cd ~/Ejercicios_troubleshooting_Git
+cd ~/UD5-Git_troubleshooting
 git switch main
 git status
 ```
@@ -224,7 +224,7 @@ Esta secuencia:
 
 No ejecutes este reinicio si no quieres perder cambios locales sin confirmar.
 
-Los incidentes 2 y 8, y los exámenes que cambian el remoto, tambien pueden haber modificado GitHub. En esos casos, un reinicio local no devuelve el servidor remoto al estado inicial. Repite el montaje completo desde el clon limpio:
+Los incidentes 2 y 8, que cambian el remoto, tambien pueden haber modificado GitHub. En esos casos, un reinicio local no devuelve el servidor remoto al estado inicial. Repite el montaje completo desde el clon limpio:
 
 ```bash
 cd ~
@@ -268,7 +268,7 @@ Para empezar de nuevo desde un estado remoto limpio, repite el montaje completo 
 Clona de nuevo el laboratorio y vuelve a cambiar a `main`:
 
 ```bash
-cd ~/Ejercicios_troubleshooting_Git
+cd ~/UD5-Git_troubleshooting
 git fetch --all --prune
 git switch feature-carrito
 git switch hotfix-logo
@@ -307,7 +307,7 @@ git ls-remote --tags origin
 
 El laboratorio esta listo solo si se cumplen todas estas condiciones:
 
-- Estas dentro de `Ejercicios_troubleshooting_Git`.
+- Estas dentro de `UD5-Git_troubleshooting`.
 - `origin` apunta a tu repositorio `mi-tienda`.
 - `main`, `feature-carrito` y `hotfix-logo` existen localmente y estan publicadas.
 - `v0.9.0` y `v1.0.0` existen localmente y estan publicadas.

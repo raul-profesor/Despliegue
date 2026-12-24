@@ -1,4 +1,4 @@
-# Incidentes de Git
+# El enunciado de los incidentes de Git
 
 En este taller vas a trabajar con un repositorio que ya tiene historial, ramas
 y etiquetas. No vas a crear nada desde cero: vas a **arreglar** lo que se ha
@@ -14,7 +14,7 @@ cosas, en este orden:
 
 !!!warning "Antes de empezar"
     Necesitas tu propia cuenta de GitHub y un repositorio vacío llamado
-    `mi-tienda`. El montaje está explicado en el `README.md`.
+    `mi-tienda`. El montaje está explicado en `https://raul-profesor.github.io/Despliegue/Tema5/DESPLIEGUE/`.
 
 ---
 
