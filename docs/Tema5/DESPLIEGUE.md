@@ -52,8 +52,8 @@ Abre una terminal y situate en el directorio donde quieras guardar el laboratori
 
 ```bash
 cd ~
-git clone https://github.com/raul-profesor/Lab_git_troubleshooting.git
-cd Lab_git_troubleshooting
+git clone https://github.com/raul-profesor/UD5-Git_troubleshooting.git
+cd Ejercicios_troubleshooting_Git
 ```
 
 Comprueba que el directorio contiene el repositorio:
@@ -228,9 +228,9 @@ Los incidentes 2 y 8, y los exámenes que cambian el remoto, tambien pueden habe
 
 ```bash
 cd ~
-rm -rf Ejercicios_troubleshooting_Git
-git clone https://github.com/raul-profesor/Ejercicios_troubleshooting_Git.git
-cd Ejercicios_troubleshooting_Git
+rm -rf UD5-Git_troubleshooting  
+git clone https://github.com/raul-profesor/UD5-Git_troubleshooting.git
+cd UD5-Git_troubleshooting  
 git switch main
 git remote set-url origin https://github.com/<tu-usuario>/mi-tienda.git
 git push -u origin main
