@@ -7,3 +7,5 @@ Apuntes y prácticas del módulo **Despliegue de aplicaciones web** de <u>2º de
 5. Control de versiones
 6. Contenedores
 7. CI/CD (Integración y despliegue continuo)
+
+![](img/mapa-despliegue.svg)

@@ -1,0 +1,140 @@
+<svg id="mapa-daw" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 790" role="group" aria-labelledby="mapa-daw-t mapa-daw-d" xmlns:c2pa="http://c2pa.org/manifest">
+<title id="mapa-daw-t">Mapa del módulo Despliegue de aplicaciones web</title>
+<desc id="mapa-daw-d">El código va del equipo a Git, CI/CD y un contenedor en AWS. El navegador consulta el DNS y llega por HTTPS al servidor web y al de aplicaciones. Debajo, los siete temas con sus enlaces.</desc>
+<style>
+#mapa-daw{--v:#6d28d9;--t:#00756a;--k:#4a4d5c;--fg:#20222b;--mu:#5c5f6e;--pn:#fff;--bg:#f1eff6;--aws:#faf9fc;display:block;width:100%;height:auto;font-family:Inter,Roboto,Helvetica,Arial,sans-serif}
+[data-md-color-scheme=slate] #mapa-daw{--v:#bda4ff;--t:#5fd0c2;--k:#c3c6d4;--fg:#eceef4;--mu:#adb1c0;--pn:#1e212a;--bg:#292d38;--aws:#22252f}
+#mapa-daw .v{--c:var(--v)}#mapa-daw .t{--c:var(--t)}#mapa-daw .k{--c:var(--k)}
+#mapa-daw text{fill:var(--fg);font-size:15px}#mapa-daw path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#mapa-daw .bg{fill:var(--bg)}#mapa-daw .aws{fill:var(--aws);stroke:var(--k);stroke-width:2}#mapa-daw .ctn{fill:var(--pn);stroke:var(--v);stroke-width:2.5;stroke-dasharray:7 6}
+#mapa-daw .box{fill:var(--pn);stroke:var(--c);stroke-width:2.5}#mapa-daw .ic{stroke:var(--c);stroke-width:2.4}
+#mapa-daw .ln{stroke:var(--c);stroke-width:3}
+#mapa-daw .num{fill:var(--c)}#mapa-daw .numt{fill:var(--pn);font-size:14px;font-weight:700}
+#mapa-daw .dn{font-size:14.5px;font-weight:600}#mapa-daw .ds,#mapa-daw .dl{fill:var(--mu);font-size:13px}
+#mapa-daw .fl{fill:var(--c);font-size:17px;font-weight:700}#mapa-daw .fl2{fill:var(--t);font-size:13px;font-weight:600}
+#mapa-daw .gh{font-size:16.5px;font-weight:700}
+#mapa-daw .th{fill:var(--c)}#mapa-daw .pr{fill:none;stroke:var(--c);stroke-width:2}
+#mapa-daw a,#mapa-daw a text{cursor:pointer;text-decoration:none}#mapa-daw a:hover text:not(.numt),#mapa-daw a:focus-visible text:not(.numt){text-decoration:underline}#mapa-daw .it:hover text,#mapa-daw .it:focus-visible text{fill:var(--c)}
+#mapa-daw .pk{opacity:0;offset-rotate:0deg}
+#mapa-daw .pk1{offset-path:path("M104 222L570 222")}#mapa-daw .pk2{offset-path:path("M1080 188L1080 156L1080 222L570 222")}
+#mapa-daw .pk rect,#mapa-daw .pk circle{fill:#ffca28;stroke:#20222b;stroke-width:1.5}#mapa-daw .pk path{stroke:#20222b;stroke-width:1.5}
+@media (prefers-reduced-motion:no-preference){#mapa-daw .pk1{animation:daw-1 9s linear 1s 3}#mapa-daw .pk2{animation:daw-2 9s linear 1s 3}}
+@keyframes daw-1{0%{offset-distance:0%;opacity:0}3%{opacity:1}42%{opacity:1}46%,100%{offset-distance:100%;opacity:0}}
+@keyframes daw-2{0%,50%{offset-distance:0%;opacity:0}53%{opacity:1}94%{opacity:1}98%,100%{offset-distance:100%;opacity:0}}
+</style>
+<rect width="1160" height="790" fill="#fff"/>
+<rect width="1160" height="380" rx="10" class="bg"/>
+<text x="24" y="38" class="fl v" text-anchor="start">El código llega al servidor</text>
+<text x="1136" y="38" class="fl t" text-anchor="end">La gente llega a la web</text>
+<a href="https://raul-profesor.github.io/Despliegue/Tema1/intro-aws/" class="nd k"><rect x="440" y="66" width="440" height="290" rx="12" class="aws"/>
+<circle cx="464" cy="92" r="13" class="num"/><text x="464" y="97" class="numt" text-anchor="middle">1</text>
+<text x="486" y="97" class="dn" text-anchor="start">Nube de AWS</text>
+</a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema1/intro-terraform/" class="nd k">
+<text x="860" y="97" class="dl" text-anchor="end">creada con Terraform</text>
+</a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema6/podman/00.index/" class="nd v"><rect x="462" y="120" width="216" height="214" rx="10" class="ctn"/>
+<circle cx="486" cy="146" r="13" class="num"/><text x="486" y="151" class="numt" text-anchor="middle">6</text>
+<text x="508" y="151" class="dn" text-anchor="start">Contenedor</text>
+</a>
+<path class="v ln" d="M110 222L164 222"/><path class="v ln hd" d="M155 216L164 222L155 228"/>
+<path class="v ln" d="M244 222L298 222"/><path class="v ln hd" d="M289 216L298 222L289 228"/>
+<path class="v ln" d="M378 222L460 222"/><path class="v ln hd" d="M451 216L460 222L451 228"/>
+<path class="t ln" d="M1040 222L824 222"/><path class="t ln hd" d="M833 216L824 222L833 228"/>
+<path class="t ln" d="M746 222L609 222"/><path class="t ln hd" d="M618 216L609 222L618 228"/>
+<path class="t ln" d="M1080 184L1080 158"/><path class="t ln hd" d="M1074 166L1080 157L1086 166"/>
+<text x="960" y="210" class="fl2" text-anchor="middle">HTTPS</text>
+<g class="nd k"><rect x="36" y="188" width="68" height="68" rx="12" class="box"/><path class="ic" d="M-18 -14H18V9H-18ZM-25 15H25M-8 -7l-5 5l5 5M8 -7l5 5l-5 5" transform="translate(70 222)"/>
+<text x="70" y="277" class="dn" text-anchor="middle">Tu equipo</text>
+<text x="70" y="295" class="ds" text-anchor="middle">escribes código</text>
+</g>
+<a href="https://raul-profesor.github.io/Despliegue/Tema5/apuntes_git/" class="nd v"><rect x="174" y="188" width="68" height="68" rx="12" class="box"/><path class="ic" d="M-12 -10V10M-12 4C-12 -4 12 4 12 -8M-16 -14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M-16 14a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M8 -12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" transform="translate(208 222)"/>
+<circle cx="174" cy="188" r="13" class="num"/><text x="174" y="193" class="numt" text-anchor="middle">5</text>
+<text x="208" y="277" class="dn" text-anchor="middle">Git</text>
+<text x="208" y="295" class="ds" text-anchor="middle">versiones y ramas</text>
+</a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema7/cicd/" class="nd v"><rect x="308" y="188" width="68" height="68" rx="12" class="box"/><path class="ic" d="M-15 -4A16 16 0 0 1 13 -9M13 -18V-9H4M15 4A16 16 0 0 1 -13 9M-13 18V9H-4M-5 0l4 4l7 -8" transform="translate(342 222)"/>
+<circle cx="308" cy="188" r="13" class="num"/><text x="308" y="193" class="numt" text-anchor="middle">7</text>
+<text x="342" y="277" class="dn" text-anchor="middle">CI/CD</text>
+<text x="342" y="295" class="ds" text-anchor="middle">prueba y publica</text>
+</a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema3/ServAplic/" class="nd k"><rect x="536" y="188" width="68" height="68" rx="12" class="box"/><path class="ic" d="M-18 -16H18V16H-18ZM-18 -7H18M-6 -1l-5 5l5 5M6 -1l5 5l-5 5" transform="translate(570 222)"/>
+<circle cx="536" cy="188" r="13" class="num"/><text x="536" y="193" class="numt" text-anchor="middle">3</text>
+<text x="570" y="277" class="dn" text-anchor="middle">Servidor de aplicaciones</text>
+<text x="570" y="295" class="ds" text-anchor="middle">PHP, Tomcat, Flask</text>
+</a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema2/ArqWeb/" class="nd k"><rect x="751" y="188" width="68" height="68" rx="12" class="box"/><path class="ic" d="M-18 -17H18V-3H-18ZM-18 3H18V17H-18ZM-11 -10H-10M-11 10H-10M0 -10H11M0 10H11" transform="translate(785 222)"/>
+<circle cx="751" cy="188" r="13" class="num"/><text x="751" y="193" class="numt" text-anchor="middle">2</text>
+<text x="785" y="277" class="dn" text-anchor="middle">Servidor web</text>
+<text x="785" y="295" class="ds" text-anchor="middle">Nginx, proxy inverso</text>
+</a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema4/dns/" class="nd t"><rect x="1046" y="88" width="68" height="68" rx="12" class="box"/><path class="ic" d="M-18 0a18 18 0 1 0 36 0a18 18 0 1 0 -36 0M-18 0H18M0 -18C-11 -8 -11 8 0 18M0 -18C11 -8 11 8 0 18" transform="translate(1080 122)"/>
+<circle cx="1046" cy="88" r="13" class="num"/><text x="1046" y="93" class="numt" text-anchor="middle">4</text>
+<text x="1030" y="120" class="dn" text-anchor="end">DNS</text>
+<text x="1030" y="138" class="ds" text-anchor="end">¿qué IP tiene?</text>
+</a>
+<g class="nd k"><rect x="1046" y="188" width="68" height="68" rx="12" class="box"/><path class="ic" d="M-20 -16H20V16H-20ZM-20 -7H20M-14 -11.5H-13M-8 -11.5H-7M-12 1H12M-12 8H4" transform="translate(1080 222)"/>
+<text x="1080" y="277" class="dn" text-anchor="middle">Navegador</text>
+<text x="1080" y="295" class="ds" text-anchor="middle">pide la página</text>
+</g>
+<g class="pk pk1" aria-hidden="true"><rect x="-9" y="-9" width="18" height="18" rx="3"/><path d="M-9 -3H9M0 -9V-3"/></g><g class="pk pk2" aria-hidden="true"><circle r="7"/></g>
+<g class="k">
+<circle cx="29" cy="419" r="13" class="num"/><text x="29" y="424" class="numt" text-anchor="middle">1</text>
+</g>
+<text x="51" y="424" class="gh" text-anchor="start">Introducción</text>
+<a href="https://raul-profesor.github.io/Despliegue/Tema1/intro-aws/" class="it k"><circle cx="29" cy="449" r="4" class="th"/><text x="51" y="454">AWS</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema1/intro-terraform/" class="it k"><circle cx="29" cy="476" r="4" class="th"/><text x="51" y="481">Terraform</text></a>
+<g class="k">
+<circle cx="319" cy="419" r="13" class="num"/><text x="319" y="424" class="numt" text-anchor="middle">2</text>
+</g>
+<text x="341" y="424" class="gh" text-anchor="start">Servidores web</text>
+<a href="https://raul-profesor.github.io/Despliegue/Tema2/ArqWeb/" class="it k"><circle cx="319" cy="449" r="4" class="th"/><text x="341" y="454">Arquitectura web</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema2/P2.1.nueva/" class="it k"><circle cx="319" cy="476" r="4" class="pr"/><text x="341" y="481">Multitenant con Nginx</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema2/P2.2.nueva/" class="it k"><circle cx="319" cy="503" r="4" class="pr"/><text x="341" y="508">Proxy inverso</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema2/P2.3.nueva/" class="it k"><circle cx="319" cy="530" r="4" class="pr"/><text x="341" y="535">Balanceo de carga</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema2/P2.4.nueva/" class="it k"><circle cx="319" cy="557" r="4" class="pr"/><text x="341" y="562">Balanceo con HTTPS</text></a>
+<g class="k">
+<circle cx="609" cy="419" r="13" class="num"/><text x="609" y="424" class="numt" text-anchor="middle">3</text>
+</g>
+<text x="631" y="424" class="gh" text-anchor="start">Servidores de aplicaciones</text>
+<a href="https://raul-profesor.github.io/Despliegue/Tema3/ServAplic/" class="it k"><circle cx="609" cy="449" r="4" class="th"/><text x="631" y="454">Servidores de aplicaciones</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema3/P3.1.nueva/" class="it k"><circle cx="609" cy="476" r="4" class="pr"/><text x="631" y="481">Nginx y PHP-FPM</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema3/P3.2.nueva/" class="it k"><circle cx="609" cy="503" r="4" class="pr"/><text x="631" y="508">Java con Tomcat</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema3/P3.3.nueva/" class="it k"><circle cx="609" cy="530" r="4" class="pr"/><text x="631" y="535">Java con Spring Boot</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema3/P3.5.nueva.v2/" class="it k"><circle cx="609" cy="557" r="4" class="pr"/><text x="631" y="562">Python con Flask</text></a>
+<g class="t">
+<circle cx="899" cy="419" r="13" class="num"/><text x="899" y="424" class="numt" text-anchor="middle">4</text>
+</g>
+<text x="921" y="424" class="gh" text-anchor="start">Servicios de red</text>
+<a href="https://raul-profesor.github.io/Despliegue/Tema4/dns/" class="it t"><circle cx="899" cy="449" r="4" class="th"/><text x="921" y="454">Servicio DNS</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema4/P4.1-DNS/" class="it t"><circle cx="899" cy="476" r="4" class="pr"/><text x="921" y="481">Servidor DNS</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema4/P4.2.DNS-AWS/" class="it t"><circle cx="899" cy="503" r="4" class="pr"/><text x="921" y="508">Route 53 en AWS</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema4/troubleshooting_dns/" class="it t"><circle cx="899" cy="530" r="4" class="pr"/><text x="921" y="535">Averías de DNS</text></a>
+<g class="v">
+<circle cx="29" cy="609" r="13" class="num"/><text x="29" y="614" class="numt" text-anchor="middle">5</text>
+</g>
+<text x="51" y="614" class="gh" text-anchor="start">Control de versiones</text>
+<a href="https://raul-profesor.github.io/Despliegue/Tema5/apuntes_git/" class="it v"><circle cx="29" cy="639" r="4" class="th"/><text x="51" y="644">Git</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema5/ejercicios_git_alumno/" class="it v"><circle cx="29" cy="666" r="4" class="pr"/><text x="51" y="671">Ejercicios de Git</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema5/DESPLIEGUE/" class="it v"><circle cx="29" cy="693" r="4" class="pr"/><text x="51" y="698">Guía del laboratorio</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema5/incidentes-git/" class="it v"><circle cx="29" cy="720" r="4" class="pr"/><text x="51" y="725">Juego de los incidentes</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema5/ENUNCIADO/" class="it v"><circle cx="29" cy="747" r="4" class="pr"/><text x="51" y="752">Enunciado de los incidentes</text></a>
+<g class="v">
+<circle cx="319" cy="609" r="13" class="num"/><text x="319" y="614" class="numt" text-anchor="middle">6</text>
+</g>
+<text x="341" y="614" class="gh" text-anchor="start">Contenedores</text>
+<a href="https://raul-profesor.github.io/Despliegue/Tema6/podman/00.index/" class="it v"><circle cx="319" cy="639" r="4" class="th"/><text x="341" y="644">Podman: de cero a héroe</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema6/P6.1/" class="it v"><circle cx="319" cy="666" r="4" class="pr"/><text x="341" y="671">Aplicación Node.js</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema6/P6.2/" class="it v"><circle cx="319" cy="693" r="4" class="pr"/><text x="341" y="698">PHP, Nginx y MySQL</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema6/P6.3/" class="it v"><circle cx="319" cy="720" r="4" class="pr"/><text x="341" y="725">Autenticación con LDAP</text></a>
+<g class="v">
+<circle cx="609" cy="609" r="13" class="num"/><text x="609" y="614" class="numt" text-anchor="middle">7</text>
+</g>
+<text x="631" y="614" class="gh" text-anchor="start">CI/CD</text>
+<a href="https://raul-profesor.github.io/Despliegue/Tema7/cicd/" class="it v"><circle cx="609" cy="639" r="4" class="th"/><text x="631" y="644">Integración y despliegue continuo</text></a>
+<a href="https://raul-profesor.github.io/Despliegue/Tema7/P7.1/" class="it v"><circle cx="609" cy="666" r="4" class="pr"/><text x="631" y="671">GitHub Actions</text></a>
+<g class="k">
+<circle cx="899" cy="639" r="4" class="th"/><circle cx="899" cy="666" r="4" class="pr"/></g>
+<text x="921" y="644" class="ds" text-anchor="start">Teoría</text>
+<text x="921" y="671" class="ds" text-anchor="start">Práctica</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphMDI3MjIwOS05ODU4LTQ4MjMtOGRiNy0wMzUwYmE4OWMyZjkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaM1uP+U3bruNkFXUfcj6mT8AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2OGMzNmQ4ZS1iYjJkLTRjMWQtYmM0NC04NmIzN2VlYTcwMmJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoQd59SrONSEIrSmjetBtz8gAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggRCO4GGOFjvTKLN3q5OQ61GSs/Y/VmMQkCIoscSgOBz2kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaEDvTVCjL9NeyddBr87Cn2UAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIHklcEOv/gK5Kh7Zcu/cDDnv+YtjUUE8urJTVfniZ2f4ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTltZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmEwMjcyMjA5LTk4NTgtNDgyMy04ZGI3LTAzNTBiYTg5YzJmOS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjFiOWIwM2EwLWEwNjUtNDUyNC1iNTJlLWZkMjJhOGEwMTgxYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBEI7gYY4WO9Mos3erk5DrUZKz9j9WYxCQIiixxKA4HPaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggQvnH8WUCxsxw3OvIMzsh5bGDNc1riqJGpUGMcZsSIsCiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggBOBBAszzczL7i+mhBokTgWlzt2qKtHRoWmnTlhnVmXJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQLe4oRZ5CJVaOQS1wC/P6jJchNRAVAPgxsj7Eq1mLI6vMBz6CPF9+9qF5aYIAobkAYh09Lj2ZBxIqOjqZ6TpcD4=</c2pa:manifest></metadata></svg>
