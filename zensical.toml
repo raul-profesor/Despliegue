@@ -14,7 +14,8 @@ features = [
   "content.code.copy",
 ]
 font.code = "Roboto"
-logo="img/logo.svg"
+logo = "img/logo.svg"
+favicon = "img/logo.svg"
 custom_dir = "overrides"
 
 [project.extra.alloy]
@@ -67,7 +68,7 @@ attr_list = {}
 md_in_html = {}
 footnotes = {}
 abbr = {}
-[project.markdown_extensions.pymdownx.blocks.caption] 
+[project.markdown_extensions.pymdownx.blocks.caption]
 types = [
     "caption",
     "table",
