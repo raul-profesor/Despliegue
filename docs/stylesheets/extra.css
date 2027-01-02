@@ -26,11 +26,21 @@ img {
   --md-primary-fg-color--dark: #34091a;
 }
 
-@media (min-width: 768px) {
-  .md-content p {
-    text-align: justify;
-    hyphens: auto;
-  }
+.md-content p {
+  text-align: justify;
+  hyphens: auto;
+}
+
+.md-typeset__table {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+html .md-typeset__table table {
+  display: table;
+  flex: 0 0 auto;
+  width: max-content;
 }
 
 /* ==========================================================================

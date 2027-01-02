@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Podman Ops Lab RPG — Crónicas del clúster</title>
+<style>
+:root{color-scheme:dark;--bg:#171a18;--panel:#202522;--panel2:#292f2b;--line:#3b433e;--text:#e6e5dd;--muted:#a2a79e;--green:#a9c49d;--cyan:#a8c4bf;--yellow:#dbc18e;--red:#d9958d;--purple:#c2b5ce}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#242a25 0,var(--bg) 300px);color:var(--text);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:18px max(18px,calc((100vw - 1200px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;background:#1a201c}
+.logo{font-size:21px;font-weight:750;letter-spacing:-.7px}.logo b{color:var(--green)}.tag{font-size:10px;color:var(--muted);letter-spacing:.8px}.headright{display:flex;gap:18px;color:var(--muted);font-size:11px;text-align:right}.sound-toggle{flex:none;border:1px solid #6f5b88;border-radius:8px;padding:7px 10px;background:#28213a;color:#f6e8ff;font:inherit;font-size:11px;cursor:pointer}.sound-toggle[aria-pressed="true"]{border-color:#85e6ed;background:#20313d;color:#b8f5fb}.sound-toggle:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+main{max-width:1200px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns:265px minmax(0,1fr);gap:17px}
+aside,.mainpanel{background:#202522;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.asidehead,.panelhead{background:#292f2b;padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.asidehead{font-weight:650}.muted{color:var(--muted)}.missions{padding:8px;max-height:calc(100vh - 240px);overflow-y:auto}.mission{width:100%;border:1px solid transparent;background:transparent;color:var(--text);padding:10px;text-align:left;border-radius:6px;cursor:pointer;font:inherit;margin:2px 0}.mission:hover{background:#2c332e}.mission.active{background:#354336;border-color:#66715d}.mission.locked{opacity:.42;cursor:not-allowed}.mission small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.num{float:right;color:var(--muted)}.num.done{color:var(--green)}
+.scorebox{border-top:1px solid var(--line);padding:13px 15px;font-size:11px;color:var(--muted)}.scoreline{display:flex;justify-content:space-between}.bar{height:5px;background:#424a43;border-radius:5px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+.panelhead{font-size:11px;color:var(--muted)}.pill{color:var(--cyan);border:1px solid #52645c;padding:3px 8px;border-radius:20px;font-size:10px}
+.body{padding:19px}.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:1.1px}.body h1{font-size:22px;line-height:1.2;margin:5px 0 8px}.body p{color:#c1c6bd;margin:6px 0 13px}.scenario{padding:12px 14px;background:#29302b;border:1px solid #465148;border-left:3px solid var(--cyan);border-radius:6px;margin:14px 0}.scenario strong{display:block;color:var(--cyan);font-size:10px;letter-spacing:.8px;margin-bottom:4px}.goal{border:1px solid #665b3f;background:#302b20;border-left:3px solid var(--yellow);padding:11px 14px;border-radius:6px;margin:12px 0}.goal strong{display:block;color:var(--yellow);font-size:10px;letter-spacing:.8px}
+.term{background:#101311;border:1px solid #414a43;border-radius:8px;overflow:hidden;box-shadow:0 8px 22px #0003}.termhead{background:#252b27;padding:8px 12px;border-bottom:1px solid #414a43;color:var(--muted);font-size:10px;display:flex;justify-content:space-between}.lights{color:#d9958d;letter-spacing:3px}.terminalout{height:310px;overflow:auto;padding:13px 14px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.line{margin:0 0 5px}.prompt{color:var(--green)}.out{color:#d2d7cf}.ok{color:var(--green)}.err{color:var(--red)}.warn{color:var(--yellow)}.dim{color:#9aa39a}.inputbar{display:flex;gap:9px;align-items:center;padding:10px 12px;border-top:1px solid #303832}.ps{color:var(--green);white-space:nowrap;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}.inputbar input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}.inputbar button,.btn{border:1px solid #526c50;background:#303e30;color:#d4e4cc;padding:8px 12px;border-radius:6px;cursor:pointer;font:inherit;font-size:12px}.btn:hover,.inputbar button:hover{background:#3a4b38}.controls{display:flex;gap:8px;justify-content:space-between;margin-top:11px;flex-wrap:wrap}.btn.secondary{background:#292f2b;color:#d2d7cf;border-color:#485149}.btn:disabled{opacity:.4;cursor:not-allowed}.feedback{min-height:23px;margin-top:9px;font-size:12px;color:var(--muted)}.steps{display:flex;gap:5px;margin:13px 0}.step{height:4px;flex:1;background:#424a43;border-radius:5px}.step.done{background:var(--green)}.solution-area{margin-top:12px;padding:12px 14px;background:#222823;border:1px solid #475447;border-left:3px solid var(--green);border-radius:7px}.solution-area[hidden],.solution-text[hidden]{display:none}.solution-text{margin-top:9px;padding:10px 12px;background:#171c18;border-radius:5px;color:#d4ddd1;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}.bottom{max-width:1200px;margin:0 auto;padding:0 18px 22px;color:#9aa096;font-size:11px;display:flex;justify-content:space-between;gap:10px}
+.modalback{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.modal{max-width:500px;width:100%;background:#292f2b;border:1px solid #596259;border-radius:9px;padding:20px;box-shadow:0 16px 48px #0007}.modal h2{margin:0 0 8px;font-size:19px}.modal p{color:#d0d2ca}.modal button{margin-top:8px}
+@media(max-width:780px){main{grid-template-columns:1fr;margin-top:12px}.missions{display:grid;grid-template-columns:1fr 1fr;max-height:300px;overflow-y:auto}.mission{font-size:11px}.body{padding:14px}.terminalout{height:280px}.headright{display:none}.bottom{display:block}}
+</style>
+<style>
+:root{--bg:#100f1b;--panel:#1b1b2b;--line:#41415f;--text:#f7f3ff;--muted:#b3b0cb;--pink:#ff8fc7;--cyan:#85e6ed;--gold:#ffda8b;--red:#ff8c9d;--violet:#c3a4ff;--green:#a5ecc5}
+body{background:radial-gradient(ellipse at 70% -15%,#513363 0,transparent 42%),linear-gradient(180deg,#171526,var(--bg));color:var(--text)}
+header{background:#161522e8;border-color:#555071}
+.logo b{color:var(--pink)}.tag{color:var(--muted);letter-spacing:1px}
+main{max-width:1280px;grid-template-columns:270px minmax(0,1fr);gap:16px;margin:18px auto}
+aside,.mainpanel{background:linear-gradient(145deg,#222238,#191a29 75%);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px #0005}
+.asidehead,.panelhead{background:#25243a;border-color:var(--line)}
+.asidehead{font-weight:750;letter-spacing:.3px}
+.missions{max-height:calc(100vh - 360px);min-height:180px}
+.encounter{width:100%;border:1px solid transparent;background:transparent;color:var(--text);padding:9px;text-align:left;border-radius:8px;cursor:pointer;font:inherit;margin:2px 0}
+.encounter:hover{background:#292b44}.encounter.active{background:#3b2b4a;border-color:#b376c1;box-shadow:inset 3px 0 var(--pink)}.encounter:disabled{opacity:.42;cursor:not-allowed}
+.encounter small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.scorebox{color:var(--muted)}.bar{background:#34334c}.bar i{background:linear-gradient(90deg,var(--pink),var(--gold))}
+.pill{color:var(--cyan);border-color:#4f657c;background:#202e40}
+.body{padding:17px}.body h1{font-size:22px;margin:5px 0 7px}.body p{color:#cbc8db;margin:5px 0 10px}
+.portrait-library{position:absolute;width:0;height:0;overflow:hidden}
+.party{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px 12px;background:#211e32;border-bottom:1px solid #3b3655}
+.ally{display:flex;align-items:center;gap:8px;min-width:0}.portrait-art{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 5px #09071199)}.party .portrait-art{width:36px;height:43px;flex:none}
+.ally>div{min-width:0}.ally-name{font-size:10px;font-weight:750;white-space:nowrap}.ally-class{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) 165px;gap:13px;align-items:center;padding:12px 14px;background:radial-gradient(ellipse at 75% 48%,#462d5b,#211d33 60%,#1b1b2a);border-bottom:1px solid #3a3554}
+.incident-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#a8e8ed}.incident-target{font-size:17px;font-weight:800;margin:3px 0;color:#f6f1ff}
+.impact-label{display:flex;justify-content:space-between;font-size:10px;color:#cbc4dc}.impact-meter{height:11px;border:1px solid #48707a;background:#111922;border-radius:9px;overflow:hidden;margin-top:5px}
+.impact-meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff9b82,#ffda8b);transition:width .5s ease,filter .3s}
+.incident-stamp{width:90px;height:76px;display:grid;place-content:center;text-align:center;border:1px solid #647c91;border-radius:14px;background:linear-gradient(145deg,#293952,#24233b);box-shadow:inset 0 0 18px #86ddeb14}.incident-stamp span{color:#92e7ed;font-size:10px;letter-spacing:2px}.incident-stamp strong{color:#fff3dc;font-size:22px;letter-spacing:1px}
+.turn-info{display:flex;gap:8px;align-items:center;justify-content:flex-end;color:var(--gold);font-size:11px}.turn-badge{border:1px solid #735b80;border-radius:99px;background:#332744;padding:4px 9px}
+.scenario{padding:10px 12px;background:#20283a;border:1px solid #3d5972;border-left:3px solid var(--cyan);border-radius:8px;margin:11px 0}.scenario strong{display:block;color:var(--cyan);font-size:10px;letter-spacing:.8px;margin-bottom:3px}
+.goal{border:1px solid #705d3c;background:#30291f;border-left:3px solid var(--gold);padding:9px 12px;border-radius:8px;margin:9px 0}.goal strong{display:block;color:var(--gold);font-size:10px;letter-spacing:.8px}
+.steps{display:flex;gap:6px;margin:11px 0}.step{height:23px;flex:1;min-width:0;border:1px solid #45415f;background:#242338;border-radius:7px;overflow:hidden}.step:before{content:attr(data-step);display:block;text-align:center;font-size:9px;color:#aaa5c4;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}.step.done{border-color:#8467a3;background:linear-gradient(90deg,#724b85,#403255)}.step.done:before{color:#fff}.step-count{font-size:10px;color:var(--muted);white-space:nowrap}
+.term{background:#0d101b;border:1px solid #42435f;border-radius:9px;overflow:hidden;box-shadow:0 8px 22px #0004}.termhead{background:#26253b;padding:7px 11px;border-bottom:1px solid #3e3d59;color:var(--muted);font-size:10px;display:flex;justify-content:space-between}
+.terminalout{height:180px;overflow:auto;padding:11px 13px;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.line{margin:0 0 4px}.prompt{color:var(--green)}.out{color:#d2d0e0}.ok{color:var(--green)}.err{color:var(--red)}.warn{color:var(--gold)}.dim{color:#aaa7c0}.hit{color:var(--pink);font-weight:700}
+.ps{color:var(--green)}.inputbar input{color:white}.inputbar button,.btn{border-color:#865987;background:linear-gradient(135deg,#594060,#392f53);color:#fff0ff}.btn:hover,.inputbar button:hover{filter:brightness(1.2)}
+.btn.secondary{background:#25263c;color:#ded9f2;border-color:#4b4c6a}.btn:disabled{opacity:.4;cursor:not-allowed}
+.feedback{min-height:22px;margin-top:7px;font-size:11px;color:var(--muted)}
+.solution-area{margin-top:9px;padding:10px 12px;background:#211e30;border:1px solid #655078;border-left:3px solid var(--violet);border-radius:8px}.solution-area[hidden],.solution-text[hidden]{display:none}
+.solution-text{margin-top:8px;padding:9px 11px;background:#11121d;border-radius:6px;color:#e0d9f0;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}
+.bottom{max-width:1280px;color:#aaa7c3}
+.modal{background:linear-gradient(145deg,#332545,#202033);border:1px solid #986baa;border-radius:14px}.modal h2{color:#ffe1f2}.modal p{color:#d5cce6}
+@media(max-width:790px){main{grid-template-columns:1fr;margin-top:10px}.missions{display:grid;grid-template-columns:1fr 1fr;max-height:260px;min-height:0}.encounter{font-size:11px}.body{padding:13px}.party{grid-template-columns:repeat(3,minmax(0,1fr))}.arena{grid-template-columns:minmax(0,1fr) 90px}.incident-stamp{width:68px;height:65px}.terminalout{height:170px}.headright{display:none}.bottom{display:block}}
+@media(max-width:440px){header{padding:12px}.tag{font-size:9px}.party{gap:4px;padding:8px}.party .portrait-art{width:29px;height:36px}.ally-name{font-size:9px}.ally-class{font-size:8px}.arena{padding:10px;gap:4px}.incident-target{font-size:15px}.step:before{font-size:8px}.ps{display:none}}
+.map-screen,.story-screen{max-width:1180px;margin:20px auto;padding:18px;background:linear-gradient(145deg,#222238,#191a29 75%);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px #0005}
+.intro-screen{max-width:1050px;min-height:0}.intro-screen .story-location{margin-bottom:5px}.intro-lead{max-width:780px;color:#cbc8db}.intro-dialogues{display:grid;gap:10px;margin:18px 0}.intro-line{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:13px;padding:12px 15px;border:1px solid #554b70;border-left:4px solid var(--pink);border-radius:10px;background:linear-gradient(110deg,#362746,#202235 72%)}.intro-line.student{grid-template-columns:minmax(0,1fr) 58px;margin-left:8%;border-left:1px solid #4d6278;border-right:4px solid var(--cyan);background:linear-gradient(250deg,#203643,#202235 72%)}.intro-line.student .intro-avatar{order:2}.intro-avatar{width:58px;height:68px;overflow:hidden}.intro-avatar svg{width:100%;height:100%}.intro-copy{min-width:0}.intro-copy strong{color:#ffafd2;font-size:12px;letter-spacing:.7px}.intro-line.student .intro-copy{text-align:right}.intro-line.student .intro-copy strong{color:#8ce9f5}.intro-copy p{margin:4px 0 0;color:#f0eaf7;font-size:14px}.intro-controls .intro-note{color:var(--muted);font-size:11px}
+.map-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:15px}.map-intro h1,.story-screen h1{margin:4px 0;font-size:25px}.map-intro p,.story-screen p{color:#cbc8db}.map-kicker{color:var(--cyan);font-size:10px;letter-spacing:1.2px}.rank-card{min-width:185px;padding:10px 13px;border:1px solid #695779;border-radius:10px;background:#28213a}.rank-card small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}.rank-card strong{color:var(--gold)}
+.office-layout{position:relative;padding:16px;border:2px solid #575577;border-radius:12px;background:#28283d;box-shadow:inset 0 0 30px #12121f}
+.office-label{position:absolute;top:8px;right:13px;color:#a6a2bd;font-size:9px;letter-spacing:1px}
+#map-view[hidden],#story-view[hidden],#terminal-view[hidden]{display:none}
+.missions#missions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:22px 4px 4px;max-height:none;min-height:0;overflow:visible}
+.encounter{position:relative;min-height:70px;padding:9px 10px 8px 35px;background:#202033;border:1px solid #464663;border-radius:9px;color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:transform .18s,border-color .18s,background .18s}
+.encounter:hover:not(:disabled){transform:translateY(-2px);background:#342943;border-color:var(--pink)}.encounter.active,.encounter:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.encounter:disabled{opacity:.42;cursor:not-allowed}.encounter.completed{border-color:#5b987a;background:#202f31}.encounter .num{position:absolute;left:10px;top:10px;float:none;color:var(--gold);font-weight:800}.encounter small{display:block;margin-top:3px;color:var(--muted);font-size:9px}.map-caption{display:flex;justify-content:space-between;gap:12px;padding-top:12px;color:var(--muted);font-size:11px}
+.story-screen{max-width:1050px;min-height:480px}.anime-stage{position:relative;isolation:isolate;min-height:360px;margin:12px 0;overflow:hidden;border:1px solid #77729b;border-radius:12px;background:#23223a;box-shadow:0 12px 35px #09091499}.scene-background{position:absolute;inset:-12%;z-index:-2;background:linear-gradient(90deg,transparent 0 7%,#b4b1d81c 7.2% 7.6%,transparent 7.8% 29%,#b4b1d827 29.2% 29.6%,transparent 29.8% 54%,#b4b1d820 54.2% 54.6%,transparent 54.8%),repeating-linear-gradient(0deg,transparent 0 58px,#c0b9e01b 59px 61px),linear-gradient(135deg,#344052,#463451 48%,#23283b);background-size:120% 120%;animation:office-drift 17s ease-in-out infinite alternate}.scene-background::before{content:"";position:absolute;inset:10% 5% 0;background:linear-gradient(90deg,#d9d4fa24 1px,transparent 1px) 0 0/24% 100%,linear-gradient(0deg,#d9d4fa20 1px,transparent 1px) 0 0/100% 32%;filter:drop-shadow(0 0 14px #a8c9ff36)}.scene-background::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#151625b8,transparent 42%),radial-gradient(ellipse at 52% 32%,transparent 10%,#11121f80 90%)}.scene-vignette{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#14152333,transparent 50%,#11122066);pointer-events:none}.scene-closeup{position:absolute;right:3%;bottom:-12px;width:310px;height:365px;animation:character-rise .7s cubic-bezier(.2,.8,0.2,1) both}.scene-portrait{width:100%;height:100%}.scene-portrait svg{width:100%;height:100%;filter:drop-shadow(0 8px 10px #080711cc)}.scene-caption{position:absolute;right:8px;bottom:30px;max-width:calc(100% - 16px);padding:4px 7px;color:#fff4fb;font-size:10px;font-weight:800;letter-spacing:.5px;white-space:nowrap;text-shadow:0 2px 6px #000;background:#10121de8;border-right:3px solid #ff8fc7;border-radius:4px 0 0 4px}.story-shell{padding:14px;border:1px solid #4b4669;border-radius:12px;background:radial-gradient(ellipse at 70% 20%,#49345d,#252239 70%)}.story-location{color:var(--cyan);font-size:10px;letter-spacing:1px}.story-dialogue{margin-top:5px;padding:15px;background:#141522e8;border-left:3px solid var(--pink);border-radius:7px}.story-speaker{color:var(--pink);font-weight:750}.story-text{color:var(--text);font-size:16px}.story-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.story-controls button{border:1px solid #865987;background:linear-gradient(135deg,#594060,#392f53);color:#fff0ff;padding:9px 13px;border-radius:7px;cursor:pointer;font:inherit}.story-controls button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.anime-stage.is-faceoff .scene-closeup{visibility:hidden}.department-faceoff{position:absolute;inset:18px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);align-items:center;gap:10px}.department-faceoff[hidden]{display:none}.faceoff-side{display:flex;min-width:0;min-height:260px;flex-direction:column;justify-content:center;padding:15px;border:1px solid #b784cf;border-radius:10px;background:linear-gradient(135deg,#191a2cde,#482d52dc);box-shadow:0 8px 26px #09091480}.faceoff-portrait{display:block;width:115px;height:135px;margin-bottom:5px;overflow:hidden;filter:drop-shadow(0 0 14px #f392c366)}.faceoff-portrait svg{width:100%;height:100%}.faceoff-side strong{color:#ffb5d3;font-size:15px;letter-spacing:1px}.faceoff-side p{margin:8px 0 0;color:#f0e5f2;font-size:12px}.faceoff-side.network{border-color:#7bc9dd;background:linear-gradient(135deg,#161c2fdf,#24465add);text-align:right}.faceoff-side.network .faceoff-portrait{margin-left:auto}.faceoff-side.network strong{color:#8ce9f5}.faceoff-versus{color:#ffe49b;text-align:center;font-size:26px;font-weight:1000;text-shadow:0 0 14px #ff8ac8;transform:rotate(-8deg)}
+@keyframes office-drift{from{transform:translate3d(-1.5%,0,0) scale(1.02)}to{transform:translate3d(1.5%,-1%,0) scale(1.07)}}@keyframes character-rise{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes office-glow{0%,100%{opacity:.55}50%{opacity:1}}
+#terminal-view{min-height:60vh}
+@media(max-width:790px){.map-screen,.story-screen{margin:10px 12px;padding:13px}.map-intro{align-items:flex-start;flex-direction:column}.rank-card{width:100%}.missions#missions{grid-template-columns:repeat(2,minmax(0,1fr));max-height:55vh;overflow:auto}.encounter{min-height:62px;padding-left:34px}.map-caption{display:block}.story-screen{min-height:0}.anime-stage{min-height:320px}.scene-closeup{width:280px;height:320px}.faceoff-side{min-height:270px;padding:12px}.faceoff-portrait{width:96px;height:115px}.story-shell{padding:12px}.story-text{font-size:14px}}
+@media(max-width:440px){.map-intro h1,.story-screen h1{font-size:20px}.office-layout{padding:10px}.missions#missions{gap:5px}.encounter{font-size:10px;padding:8px 5px 7px 30px;min-height:64px}.encounter .num{left:8px;top:8px;font-size:10px}.intro-line{padding:10px;grid-template-columns:48px minmax(0,1fr);gap:9px}.intro-line.student{grid-template-columns:minmax(0,1fr) 48px;margin-left:0}.intro-avatar{width:48px;height:58px}.intro-copy p{font-size:12px}.intro-controls{align-items:stretch;flex-direction:column}.intro-controls button{width:100%}.anime-stage{min-height:270px}.scene-closeup{right:2%;width:185px;height:220px}.department-faceoff{inset:12px 7px;grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);gap:4px}.faceoff-side{padding:8px;min-height:0}.faceoff-portrait{width:56px;height:66px}.faceoff-side strong{font-size:11px;letter-spacing:.5px}.faceoff-side p{font-size:10px;margin:5px 0 0}.faceoff-versus{font-size:11px}.story-controls{align-items:stretch;flex-direction:column}.story-controls button{width:100%}}
+@media(prefers-reduced-motion: reduce){.scene-background,.scene-closeup{animation-duration:.01ms;animation-iteration-count:1;scroll-behavior:auto}.scene-closeup{transform:none}}
+</style></head>
+<body>
+<svg class="portrait-library" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<g id="portrait-body-shared">
+  <path d="M18 210c4-37 18-56 49-67l23-7 24 7c31 11 45 30 49 67z" fill="var(--jacket,#43516c)" stroke="#171522" stroke-width="6" stroke-linejoin="round"/>
+  <path d="m66 144 24 18 24-18 17 66H49z" fill="var(--shirt,#f4e3df)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m73 143 17 19-12 21-14-26m38-14-17 19 12 21 14-26" fill="var(--jacket,#43516c)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m82 162 8 19 8-19" fill="none" stroke="var(--lanyard,#f2ca78)" stroke-width="4" stroke-linecap="round"/>
+  <rect x="84" y="181" width="13" height="16" rx="2" fill="#f3e7bc" stroke="#181522" stroke-width="2.5"/>
+  <path d="M87 186h7m-7 4h5" stroke="var(--accent,#4ac6ca)" stroke-width="1.5"/>
+</g>
+<g id="portrait-face-shared">
+  <path d="M49 73c-16-16-28 1-19 22 5 12 12 17 22 14m77-36c16-16 28 1 19 22-5 12-12 17-22 14" fill="#e9b9ac" stroke="#201722" stroke-width="3"/>
+  <path d="M46 63c5-29 22-43 44-43s42 15 45 44l-5 45c-4 26-21 42-40 42s-36-16-40-42z" fill="#ffddce" stroke="#201722" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M92 25c19 2 34 15 40 39l-5 44c-3 19-13 33-27 39 3-17-5-26-2-41 3-15-7-25-3-39z" fill="#d98791" opacity=".58"/>
+  <path d="M55 77l20-9 12 4m11 0 16-5 16 10" fill="none" stroke="#211722" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52 87q17-18 37-1-3 19-18 20-16-1-19-19zm44-1q17-17 34 1-3 18-17 19-15-1-17-20z" fill="#fff9f2" stroke="#211722" stroke-width="3"/>
+  <ellipse cx="72" cy="94" rx="8" ry="12" fill="var(--iris,#43bdc8)" stroke="#19303d" stroke-width="2"/>
+  <ellipse cx="113" cy="94" rx="8" ry="12" fill="var(--iris,#43bdc8)" stroke="#19303d" stroke-width="2"/>
+  <ellipse cx="73" cy="97" rx="3.5" ry="7" fill="#111622"/><ellipse cx="114" cy="97" rx="3.5" ry="7" fill="#111622"/>
+  <circle cx="69" cy="89" r="3" fill="#fff"/><circle cx="110" cy="89" r="3" fill="#fff"/>
+  <path d="m91 98-5 19 8 2m-13 13q10 5 20-2" fill="none" stroke="#9e4e63" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="m55 79-7-5m78 4 7-5" stroke="#211722" stroke-width="3" stroke-linecap="round"/>
+</g>
+<symbol id="portrait-student" viewBox="0 0 180 210"><g style="--hair:#39253f;--jacket:#59436f;--iris:#41c8d1;--accent:#f08caf;--hairlight:#be82c0"><use href="#portrait-body-shared"/><path d="M42 77C32 31 57 9 91 10c36 0 59 23 48 69l-10 5-6-25-14 17-10-25-13 25-10-21-14 24-7-20z" fill="var(--hair)" stroke="#171522" stroke-width="5" stroke-linejoin="round"/><use href="#portrait-face-shared"/><path class="hair-front" d="M43 78C33 35 56 10 91 10c38 0 57 24 48 68l-12-12-10 5-10-14-12 12-10-12-12 13-12-12-10 20-9 15z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M43 69C53 33 65 21 88 17l-5 27-16 16-6 28-8 19C45 95 42 82 43 69zm94-3-10-17 3 35 6 25c8-13 9-28 1-43z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M61 36q-9 19-8 35m30-48q-7 18-4 31m33-21q10 12 12 27" fill="none" stroke="var(--hairlight)" stroke-width="3" stroke-linecap="round"/></g></symbol>
+<symbol id="portrait-mentor" viewBox="0 0 180 210"><g style="--hair:#292b43;--jacket:#3f695f;--iris:#648fd0;--accent:#e7c77f;--hairlight:#8895bd"><use href="#portrait-body-shared"/><path d="M38 81C33 38 51 9 91 8c40-1 59 25 52 73l-9 45-15 9-1-36H59l-1 39-15-12z" fill="var(--hair)" stroke="#171522" stroke-width="5" stroke-linejoin="round"/><use href="#portrait-face-shared"/><path class="hair-front" d="M42 79C35 36 57 9 91 9c37 0 57 24 48 70l-12-15-13 5-8-13-12 13-10-14-10 13-12-10-13 18-8 21z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M46 67C60 43 68 20 94 18c16 0 32 12 42 31l-18 1-7 22-15-18-9 22-15-13-15 17-9 26-8 18C46 106 40 82 46 67zm84 9-3 52 13-14c8-18 5-38-1-52z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M59 37q-8 21-5 40m30-51q-5 16-2 28m32-16q9 12 11 25" fill="none" stroke="var(--hairlight)" stroke-width="3" stroke-linecap="round"/><path d="M48 54q-10 8-4 18" fill="none" stroke="var(--accent)" stroke-width="3"/></g></symbol>
+<symbol id="portrait-developer" viewBox="0 0 180 210"><g style="--hair:#30213f;--jacket:#72506d;--iris:#45bfd0;--accent:#ed8eab;--hairlight:#b06eae"><use href="#portrait-body-shared"/><path d="M39 79C29 33 54 7 93 9c43 2 60 31 48 82l-16 14-2-29-14 19-9-24-15 25-9-21-14 20-9-26-13 27z" fill="var(--hair)" stroke="#171522" stroke-width="5" stroke-linejoin="round"/><use href="#portrait-face-shared"/><path class="hair-front" d="M42 78C32 35 55 9 93 9c39 1 57 27 47 73l-12-15-12 7-10-16-13 13-9-15-12 17-10-12-13 23-8 18z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M43 65c14-30 27-44 51-45l-5 28-18 11-7 31-13 5-2 33-10-14C34 97 37 78 43 65zm94 8-9 16-2 44 14-18c7-15 5-33-3-42z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M63 32q-10 16-7 30m30-38q-8 15-5 27m33-17q9 12 10 24" fill="none" stroke="var(--hairlight)" stroke-width="3" stroke-linecap="round"/><path d="M74 142h36" stroke="var(--accent)" stroke-width="2" opacity=".8"/></g></symbol>
+<symbol id="portrait-network" viewBox="0 0 180 210"><g style="--hair:#26364b;--jacket:#405d78;--iris:#43c7d7;--accent:#83d9e3;--hairlight:#7197bf"><use href="#portrait-body-shared"/><path d="M41 78C33 38 54 9 91 10c38 1 57 24 49 70l-12-9-2-23-14 18-8-28-14 25-12-19-12 22-13-12-8 28z" fill="var(--hair)" stroke="#171522" stroke-width="5" stroke-linejoin="round"/><use href="#portrait-face-shared"/><path class="hair-front" d="M42 78C34 36 56 10 91 10c37 0 56 24 48 69l-13-14-10 8-8-17-11 17-10-13-11 16-12-15-10 24z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="m42 65 19-22-3 30-13 20-4 32-7-16c-7-17-4-34 8-44zm92 8-11-18 2 32 8 17 2 22 8-21c4-13 0-25-9-32z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M61 33q-8 16-6 29m31-39q-5 14-2 27m30-16q7 12 8 23" fill="none" stroke="var(--hairlight)" stroke-width="3" stroke-linecap="round"/><path d="M81 148l10 8 9-8" fill="none" stroke="var(--accent)" stroke-width="2"/></g></symbol>
+<symbol id="portrait-data" viewBox="0 0 180 210"><g style="--hair:#49302c;--jacket:#596b58;--iris:#b18add;--accent:#e0bb71;--hairlight:#bd8966"><use href="#portrait-body-shared"/><path d="M39 78C31 42 48 13 76 12c12-12 37-8 43 4 24 2 34 27 23 60l-10 32-11-27-4-32-14 17-8-27-13 20-8-18-13 20-10-15-7 31z" fill="var(--hair)" stroke="#171522" stroke-width="5" stroke-linejoin="round"/><use href="#portrait-face-shared"/><path class="hair-front" d="M42 79C35 39 52 12 82 10c29-2 49 16 54 48l-14-6-8-13-8 17-12-14-9 17-11-13-10 17-12-12-11 25z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M43 66c8-24 13-31 27-38l-4 29-11 13-6 31-9 18c-8-20-6-39 3-53zm91 4-9-18 3 34 8 20 5-17c2-9-1-15-7-19z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M55 39q-7 13-4 26m19-39q-4 11-2 19m38-22q10 8 12 20" fill="none" stroke="var(--hairlight)" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="42" r="6" fill="var(--hair)" stroke="#171522" stroke-width="3"/><circle cx="133" cy="44" r="5" fill="var(--hair)" stroke="#171522" stroke-width="3"/></g></symbol>
+<symbol id="portrait-support" viewBox="0 0 180 210"><g style="--hair:#34413d;--jacket:#53605b;--iris:#72c6aa;--accent:#d8b27b;--hairlight:#9db7a1"><use href="#portrait-body-shared"/><path d="M41 79C34 38 54 15 91 14c34-1 54 22 49 62l-14 10-3-21-12 14-8-18-13 15-10-17-13 17-9-14-9 23z" fill="var(--hair)" stroke="#171522" stroke-width="5" stroke-linejoin="round"/><use href="#portrait-face-shared"/><path class="hair-front" d="M43 78C36 41 56 14 91 14c34 0 53 24 47 63l-12-12-10 7-9-12-10 9-9-12-9 11-10-10-12 18-9 22z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M45 67c9-22 16-35 33-42l-4 25-15 12-9 35-8 14c-6-15-5-31 3-44zm88 8-10-17 3 33 8 21 7-20c1-8-2-13-8-17z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M61 33q-7 13-5 23m29-27q-4 10-2 18" fill="none" stroke="var(--hairlight)" stroke-width="3" stroke-linecap="round"/><path d="M53 87h38v20H53zm43 0h34v20H96zM91 93h5" fill="none" stroke="#202234" stroke-width="3.5" stroke-linejoin="round"/></g></symbol>
+<symbol id="portrait-luna" viewBox="0 0 180 210"><g style="--hair:#54253c;--jacket:#704b61;--iris:#d18bd4;--accent:#ed9aba;--hairlight:#d27c9d"><use href="#portrait-body-shared"/><path d="M39 78C31 37 52 9 90 10c40 1 57 27 48 67l-12 11-2-27-13 16-8-23-13 19-9-18-14 21-10-13-8 26z" fill="var(--hair)" stroke="#171522" stroke-width="5" stroke-linejoin="round"/><path d="M126 45q30-8 29 13-4 17-25 16" fill="var(--hair)" stroke="#171522" stroke-width="4"/><use href="#portrait-face-shared"/><path class="hair-front" d="M42 79C34 37 55 10 91 10c38 0 56 24 48 69l-13-13-9 8-12-19-9 14-11-11-10 18-11-13-12 23-9 20z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M42 67c12-30 22-39 44-47l-7 31-15 12-9 37-11 21c-8-19-7-39-2-54zm92 4-9-20 1 33 9 20 7-17c3-8-1-14-8-16z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M59 36q-7 13-5 25m28-36q-6 12-3 22m45-4q8 8 8 15" fill="none" stroke="var(--hairlight)" stroke-width="3" stroke-linecap="round"/></g></symbol>
+<symbol id="portrait-taro" viewBox="0 0 180 210"><g style="--hair:#284344;--jacket:#426c70;--iris:#4ac8c2;--accent:#8bd5d0;--hairlight:#65aaa4"><use href="#portrait-body-shared"/><path d="M40 77C32 39 54 12 89 11c37-1 57 23 50 63l-13 6-1-22-12 14-8-19-13 17-8-19-12 17-10-14-10 24z" fill="var(--hair)" stroke="#171522" stroke-width="5" stroke-linejoin="round"/><use href="#portrait-face-shared"/><path class="hair-front" d="M42 78C34 40 56 12 91 11c37 0 56 23 48 67l-13-12-10 8-8-16-10 13-10-15-11 16-11-13-11 24z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M43 67c10-25 20-37 41-45l-3 27-17 12-7 33-12 19c-7-17-8-32-2-46zm91 3-9-17 2 31 10 21 6-19c2-8-2-13-9-16z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M58 34q-7 12-5 23m30-33q-5 12-2 21m32-11q8 9 9 18" fill="none" stroke="var(--hairlight)" stroke-width="3" stroke-linecap="round"/><path d="M70 154h40" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></g></symbol>
+<symbol id="portrait-mika" viewBox="0 0 180 210"><g style="--hair:#643a2d;--jacket:#66593f;--iris:#88bf58;--accent:#e4bd70;--hairlight:#d29a62"><use href="#portrait-body-shared"/><path d="M39 77C31 35 54 8 91 9c40 1 58 26 48 70l-9 53-17 11-1-48H62l-2 47-16-13-5-40z" fill="var(--hair)" stroke="#171522" stroke-width="5" stroke-linejoin="round"/><use href="#portrait-face-shared"/><path class="hair-front" d="M42 79C34 37 56 9 92 9c38 0 57 25 47 71l-13-16-12 7-8-15-11 15-10-12-10 15-12-12-12 23-8 18z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M43 65c11-30 25-41 51-44l-4 28-14 13-7-14-10 22-12-13-6 29-4 38c-12-20-10-42 6-59zm93 4-12-18 2 33 9 23 7-20c2-8 0-14-6-18z" fill="var(--hair)" stroke="#171522" stroke-width="4" stroke-linejoin="round"/><path d="M59 33q-8 16-5 30m29-40q-6 13-3 24m33-15q9 11 10 22" fill="none" stroke="var(--hairlight)" stroke-width="3" stroke-linecap="round"/></g></symbol>
+</defs>
+</svg>
+<header><div><div class="logo"><b>podman</b> / CRÓNICAS DEL CLÚSTER</div><div class="tag">RPG TÁCTICO · PRÁCTICA DE CONTENEDORES · SIMULACIÓN</div></div><div class="headright"><span>CAPÍTULO <b id="encounter-count">1/17</b></span><span>✦ EQUIPO LV. 01</span></div><button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="Activar efectos de sonido">♫ Sonido: desactivado</button></header>
+<section id="intro-view" class="story-screen intro-screen" aria-labelledby="intro-title">
+<div class="story-location">PRÁCTICAS DE SISTEMAS · DÍA 1</div><h1 id="intro-title">Día 1 · Prácticas en el equipo de plataforma</h1><p class="intro-lead">Una nueva etapa empieza en la oficina Podman: aprenderás junto al equipo y ayudarás a investigar problemas reales.</p>
+<div class="intro-dialogues" aria-label="Presentación de las prácticas">
+<article class="intro-line"><div class="intro-avatar"><svg class="portrait-art" viewBox="0 0 180 210" role="img" aria-label="Retrato de Elena, mentora"><use href="#portrait-mentor"></use></svg></div><div class="intro-copy"><strong>Elena · mentora</strong><p>Te damos la bienvenida. Como estudiante en prácticas, hoy conocerás cómo trabajan los equipos y cómo se resuelven sus incidencias.</p></div></article>
+<article class="intro-line student"><div class="intro-avatar"><svg class="portrait-art" viewBox="0 0 180 210" role="img" aria-label="Retrato del estudiante en prácticas"><use href="#portrait-student"></use></svg></div><div class="intro-copy"><strong>Tú · estudiante</strong><p>Quiero aprender, colaborar y comprobar cada paso antes de cambiar nada.</p></div></article>
+<article class="intro-line"><div class="intro-avatar"><svg class="portrait-art" viewBox="0 0 180 210" role="img" aria-label="Retrato de Elena, mentora"><use href="#portrait-mentor"></use></svg></div><div class="intro-copy"><strong>Elena · mentora</strong><p>Hay 17 incidencias de Podman que resolver con Desarrollo, Redes, Datos y Soporte. Usa la terminal para practicar: los comandos se simulan y no se ejecutan en tu equipo.</p></div></article>
+</div>
+<div class="story-controls intro-controls"><span class="intro-note">La terminal es segura: nada se ejecuta en tu sistema.</span><button id="intro-start" type="button">Empezar prácticas →</button></div>
+</section>
+<section id="map-view" class="map-screen" aria-labelledby="map-title" hidden>
+<div class="map-intro"><div><div class="map-kicker">FORMACIÓN EN EMPRESA · DÍA 1</div><h1 id="map-title">Tu primer día en la oficina Podman</h1><p>Empiezas desde cero. Recorre las zonas, escucha al equipo y aprende a resolver sus problemas.</p></div><div class="rank-card"><small>RANGO ACTUAL</small><strong id="trainee-rank">Practicante · Nivel 0</strong><div><span id="map-count">0 / 17 zonas restauradas</span></div></div></div>
+<div class="office-layout" aria-label="Plano de la oficina"><div class="office-label">OFICINA DE PLATAFORMA · PLANTA 1</div><div class="missions" id="missions" aria-label="Zonas de prácticas"></div></div>
+<div class="map-caption"><span id="map-guidance">Tu mentora te espera en la zona de Desarrollo.</span><span>✦ <b id="map-score">0</b> puntos · ✧ <b id="map-xp">0</b> EXP</span></div>
+</section>
+<section id="story-view" class="story-screen" aria-labelledby="story-title" hidden>
+<div class="story-location" id="story-location"></div><h1 id="story-title"></h1><p id="story-intro"></p>
+<div class="anime-stage" id="scene-stage" aria-label="Escena de historia">
+<div class="scene-background" id="scene-background" aria-hidden="true"></div><div class="scene-vignette" aria-hidden="true"></div>
+<div class="scene-closeup" id="scene-closeup"><div class="scene-portrait" id="scene-portrait"></div><div class="scene-caption" id="scene-caption"></div></div>
+<div class="department-faceoff" id="department-faceoff" hidden aria-label="Careo entre departamentos"><article class="faceoff-side"><div class="faceoff-portrait" id="faceoff-left-portrait"></div><strong id="faceoff-left"></strong><p id="faceoff-left-line"></p></article><div class="faceoff-versus" aria-hidden="true">VS</div><article class="faceoff-side network"><div class="faceoff-portrait" id="faceoff-right-portrait"></div><strong id="faceoff-right"></strong><p id="faceoff-right-line"></p></article></div>
+</div>
+<div class="story-shell"><div class="story-dialogue"><div class="story-speaker" id="dialogue-speaker"></div><p class="story-text" id="dialogue-text" role="status" aria-live="polite"></p><small id="dialogue-counter"></small></div></div>
+<div class="story-controls"><button id="story-map" type="button">← Volver al mapa</button><button id="story-next" type="button">Continuar diálogo →</button></div>
+</section>
+<section id="terminal-view" hidden>
+<main>
+<aside><div class="asidehead"><span>PRÁCTICAS PODMAN</span><span class="muted" id="map-count-terminal"></span></div><div class="scorebox"><div class="scoreline"><span>✦ PUNTOS</span><b id="score">0</b></div><div class="bar"><i id="progress"></i></div><div class="scoreline" style="margin-top:10px"><span>✧ EXPERIENCIA</span><b id="xp">0</b></div><div class="scoreline" style="margin-top:5px"><span>VICTORIAS</span><b id="victory-count">0 / 17</b></div><div class="rank-card" style="margin-top:12px;min-width:0"><small>RANGO</small><strong id="terminal-rank">Practicante · Nivel 0</strong></div></div></aside>
+<section class="mainpanel"><div class="panelhead"><span id="path">CRÓNICAS / CAPÍTULO 01</span><span class="turn-info"><span id="difficulty" class="pill">BÁSICO</span><span class="turn-badge">TURNO <b id="turn-count" aria-live="polite">0</b></span></span></div>
+<div class="party" aria-label="Equipo de la oficina"><div class="ally"><svg class="portrait-art" viewBox="0 0 180 210" aria-hidden="true" focusable="false"><use href="#portrait-luna"></use></svg><div><div class="ally-name">LUNA</div><div class="ally-class">Desarrollo · Web</div></div></div><div class="ally"><svg class="portrait-art" viewBox="0 0 180 210" aria-hidden="true" focusable="false"><use href="#portrait-taro"></use></svg><div><div class="ally-name">TARO</div><div class="ally-class">Plataforma · Operaciones</div></div></div><div class="ally"><svg class="portrait-art" viewBox="0 0 180 210" aria-hidden="true" focusable="false"><use href="#portrait-mika"></use></svg><div><div class="ally-name">MIKA</div><div class="ally-class">Datos · Analítica</div></div></div></div>
+<div class="arena"><div><div class="incident-label" id="incident">INC-001 · DESPLIEGUE</div><div class="incident-target" id="incident-target"></div><div class="impact-label"><span>IMPACTO RESTANTE</span><span id="impact-label">100 / 100</span></div><div class="impact-meter" role="progressbar" aria-label="Impacto restante de la incidencia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="incident-impact" data-impact="100"></i></div></div><div class="incident-stamp" aria-hidden="true"><span>INCIDENCIA</span><strong id="incident-stamp-number">001</strong></div></div>
+<div class="body"><h1 id="title"></h1><p id="intro"></p><div class="scenario"><strong>INFORME DE MISIÓN</strong><span id="context"></span></div><div class="goal"><strong>OBJETIVO TÁCTICO</strong><span id="goal"></span></div>
+<div class="steps"><div id="steps" style="display:flex;gap:6px;flex:1"></div><span class="step-count" id="step-count">0/3</span></div>
+<div class="term"><div class="termhead"><span>◈ TERMINAL DE COMBATE · NODE-APP-01</span><span id="battle-status">LISTA PARA ACTUAR</span></div><div class="terminalout" id="battle-log" aria-live="polite"></div><form class="inputbar" id="command-form"><span class="ps">alumno@node-app-01:~$</span><input id="command" autocomplete="off" spellcheck="false" placeholder="Escribe un comando Podman…" aria-label="Comando Podman para el turno"><button type="submit">Ejecutar turno</button></form></div>
+<div class="controls"><div><button class="btn secondary" id="hint" type="button">Pedir pista (−15 pts)</button><button class="btn secondary" id="clear" type="button">Limpiar registro</button></div><button class="btn" id="next" type="button">← Volver al mapa</button></div><div class="feedback" id="feedback" role="status" aria-live="polite">Elige una acción: comprueba primero el estado del servicio.</div>
+<div class="solution-area" id="solution-area" hidden><button class="btn secondary" id="solution-button" type="button" aria-expanded="false" aria-controls="solution-text">Ver estrategia</button><div class="solution-text" id="solution-text" hidden></div></div>
+</div></section>
+</main><div class="bottom"><span>Podman Ops Lab RPG · Los comandos se simulan; nada se ejecuta en el anfitrión.</span><span>La partida se guarda solo durante esta sesión.</span></div>
+</section>
+<div class="modalback" id="victory-modal" role="dialog" aria-modal="true" aria-labelledby="victory-title"><div class="modal"><h2 id="victory-title">¡Encuentro superado!</h2><p id="victory-message"></p><button class="btn" id="victory-close" type="button">Continuar</button></div></div>
+
+<script>
+/* =====================================================================
+   Podman Ops Lab · motor de terminal simulado
+   ===================================================================== */
+const el = id => document.getElementById(id);
+const PROMPT = "alumno@node-app-01:~$";
+
+/* ---------- normalización y helpers de matching ---------- */
+const norm = s => s.trim().replace(/\s+/g, " ").replace(/["'`]/g, "").toLowerCase();
+const is = (cmd, ...alts) => alts.some(a => norm(a) === norm(cmd));
+const hasAll = (cmd, parts) => { const c = norm(cmd); return parts.every(p => c.includes(norm(p))); };
+
+/* ---------- misiones ---------- */
+const encounters = [
+  {
+    id: "INC-001", tag: "DESPLIEGUE", level: "BÁSICO",
+    title: "El contenedor se quedó parado",
+    intro: "Después de una ventana de mantenimiento, el monitor marca frontend como caído.",
+    context: "El contenedor <b>frontend</b> existe, pero está detenido. No hay indicios de un conflicto de puertos.",
+    goal: "Comprueba su estado y sus logs; después vuelve a arrancar <b>frontend</b>.",
+    hints: [
+      "Mira también los contenedores detenidos: el listado por defecto solo enseña los que están en marcha.",
+      "Los logs se conservan aunque el contenedor haya terminado. Compruébalos antes de actuar.",
+      "El estado es Exited (0) y los logs no muestran un error: usa podman start frontend."
+    ],
+    solution: "1. podman ps -a\n2. podman logs frontend\n3. podman start frontend\n\nEl contenedor se detuvo durante el mantenimiento; no hay conflicto de puertos.",
+    start: "Monitor de servicio: frontend — DOWN\n\nNota de mantenimiento: el contenedor se detuvo durante la ventana programada.\n\nComprueba el estado antes de arrancarlo.",
+    steps: ["Inspeccionar contenedores", "Consultar logs", "Arrancar frontend"],
+    run(cmd, s) {
+      if (is(cmd, "podman ps -a", "podman ps --all", "podman container ls -a")) {
+        s.a = true;
+        return [
+          "CONTAINER ID  IMAGE                    COMMAND      STATUS                       NAMES",
+          "c91d3a7f      docker.io/library/nginx  nginx -g …   Exited (0) 2 minutes ago     frontend",
+          "a84d2f10      docker.io/library/nginx  nginx -g …   Up 12 minutes                proxy"
+        ];
+      }
+      if (is(cmd, "podman logs frontend")) {
+        if (!s.a) return { error: "Comprueba primero la lista de contenedores para confirmar su estado." };
+        s.b = true;
+        return [
+          "/docker-entrypoint.sh: Configuration complete, ready to start",
+          "nginx/1.29.1",
+          "Container stopped during scheduled maintenance"
+        ];
+      }
+      if (is(cmd, "podman start frontend")) {
+        if (!s.a || !s.b) return { error: "Antes de arrancarlo, investiga el estado y los logs para identificar el fallo." };
+        s.c = true;
+        return { ok: ["frontend", "Contenedor iniciado correctamente."] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-002", tag: "REDES", level: "BÁSICO",
+    title: "La API es invisible",
+    intro: "La aplicación web carga, pero las peticiones a la API fallan desde el navegador del usuario.",
+    context: "El contenedor <b>api</b> está en ejecución. El servicio escucha en el puerto 3000 dentro del contenedor, pero no se ha publicado ningún puerto en el host.",
+    goal: "Comprueba la configuración de puertos y recrea el contenedor <b>api</b> publicando el puerto <b>8081:3000</b>.",
+    hints: [
+      "Comprueba qué puertos tiene publicados api.",
+      "Los puertos se configuran al crear el contenedor: elimina el anterior y créalo de nuevo.",
+      "Usa podman run -d --name api -p 8081:3000 node-api."
+    ],
+    solution: "1. podman port api\n2. podman rm -f api\n3. podman run -d --name api -p 8081:3000 node-api\n\n-p recibe primero el puerto del host y después el del contenedor.",
+    start: "Alerta: HTTP 502 desde el proxy.\n\nContenedor api: running\nServicio interno: TCP/3000\nHost: node-app-01",
+    steps: ["Comprobar puertos", "Eliminar contenedor", "Crear con publicación"],
+    run(cmd, s) {
+      if (is(cmd, "podman port api")) {
+        s.a = true;
+        return ["(sin puertos publicados)"];
+      }
+      if (is(cmd, "podman rm -f api", "podman rm api -f", "podman rm --force api")) {
+        if (!s.a) return { error: "Comprueba primero la publicación actual del puerto." };
+        s.b = true;
+        return ["api"];
+      }
+      if (hasAll(cmd, ["podman run", "--name api", "node-api"]) &&
+          (hasAll(cmd, ["-p 8081:3000"]) || hasAll(cmd, ["--publish 8081:3000"]))) {
+        if (!s.b) return { error: "El contenedor anterior sigue existiendo. Elimínalo antes de recrearlo." };
+        s.c = true;
+        return { ok: ["Trying to pull node-api:latest...", "Container started: api", "0.0.0.0:8081 -> 3000/tcp"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-003", tag: "ALMACENAMIENTO", level: "INTERMEDIO",
+    title: "Los datos desaparecen",
+    intro: "Tras recrear el contenedor de la base de datos, la aplicación ha perdido los datos de prueba que se habían introducido.",
+    context: "La base de datos usa el directorio <b>/var/lib/postgresql/data</b>. No existe un volumen persistente asociado.",
+    goal: "Crea el volumen <b>pgdata</b> y recrea el contenedor <b>db</b> montándolo en la ruta de datos.",
+    hints: [
+      "Comprueba los volúmenes existentes con podman volume ls.",
+      "Crea pgdata antes de recrear la base de datos.",
+      "Monta pgdata con -v pgdata:/var/lib/postgresql/data al ejecutar postgres:16."
+    ],
+    solution: "1. podman volume ls\n2. podman volume create pgdata\n3. podman rm -f db\n4. podman run -d --name db -v pgdata:/var/lib/postgresql/data postgres:16\n\nEl volumen persiste fuera del ciclo de vida del contenedor.",
+    start: "Incidencia DB-14 abierta.\n\ndb: running (postgres:16)\nMounts: (ninguno)\n\nAdvertencia: almacenamiento efímero detectado.",
+    steps: ["Listar volúmenes", "Crear volumen", "Recrear con montaje"],
+    run(cmd, s) {
+      if (is(cmd, "podman volume ls", "podman volume list")) {
+        s.a = true;
+        return ["DRIVER      VOLUME NAME", "local       (ninguno)"];
+      }
+      if (is(cmd, "podman volume create pgdata")) {
+        if (!s.a) return { error: "Lista primero los volúmenes disponibles." };
+        s.b = true;
+        return { ok: ["pgdata"] };
+      }
+      if (is(cmd, "podman rm -f db", "podman rm db -f", "podman rm --force db")) {
+        if (!s.b) return { error: "Crea primero el volumen pgdata." };
+        s.c = true;
+        return ["db"];
+      }
+      if (hasAll(cmd, ["podman run", "--name db", "postgres:16"]) &&
+          hasAll(cmd, ["-v pgdata:/var/lib/postgresql/data"])) {
+        if (!s.c) return { error: "El contenedor anterior db todavía existe. Elimínalo primero." };
+        s.d = true;
+        return { ok: ["Container started: db", "Volume pgdata mounted at /var/lib/postgresql/data"] };
+      }
+      return null;
+    },
+    done: s => s.d
+  },
+  {
+    id: "INC-004", tag: "CONFIGURACIÓN", level: "INTERMEDIO",
+    title: "Una variable mal configurada",
+    intro: "El contenedor de la aplicación arranca, pero termina inmediatamente. El equipo sospecha que la configuración del entorno es incorrecta.",
+    context: "Los logs indican que falta la variable <b>DATABASE_URL</b>. La aplicación necesita conectarse a <b>postgresql://db:5432/app</b>.",
+    goal: "Recrea <b>backend</b> con la variable de entorno DATABASE_URL correcta.",
+    hints: [
+      "Lee los logs del contenedor backend.",
+      "Falta una variable de entorno; elimina el contenedor anterior y define la variable al crear el nuevo.",
+      "Usa -e DATABASE_URL=postgresql://db:5432/app con registry.local/backend:v2."
+    ],
+    solution: "1. podman logs backend\n2. podman rm -f backend\n3. podman run -d --name backend -e DATABASE_URL=postgresql://db:5432/app registry.local/backend:v2",
+    start: "Monitor: backend — restarting\n\nImagen: registry.local/backend:v2\nEstado: Exited (1)",
+    steps: ["Consultar logs", "Eliminar contenedor", "Configurar variable"],
+    run(cmd, s) {
+      if (is(cmd, "podman logs backend")) {
+        s.a = true;
+        return [
+          "Starting application...",
+          "ERROR: required environment variable DATABASE_URL is not set",
+          "Application startup aborted"
+        ];
+      }
+      if (is(cmd, "podman rm -f backend", "podman rm backend -f", "podman rm --force backend")) {
+        if (!s.a) return { error: "Consulta los logs para confirmar la causa del fallo." };
+        s.b = true;
+        return ["backend"];
+      }
+      if (hasAll(cmd, ["podman run", "--name backend", "registry.local/backend:v2"]) &&
+          (hasAll(cmd, ["-e DATABASE_URL=postgresql://db:5432/app"]) ||
+           hasAll(cmd, ["--env DATABASE_URL=postgresql://db:5432/app"]))) {
+        if (!s.b) return { error: "Elimina primero el contenedor que tiene la configuración antigua." };
+        s.c = true;
+        return { ok: ["Container started: backend", "Environment: DATABASE_URL=postgresql://db:5432/app"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-005", tag: "DIAGNÓSTICO", level: "INTERMEDIO",
+    title: "La imagen no está disponible",
+    intro: "El pipeline de despliegue falla al intentar crear un contenedor. El registro privado ha publicado una nueva versión.",
+    context: "La imagen <b>registry.local/equipo/web:v3</b> requiere autenticación. Dispones de credenciales de laboratorio: usuario <b>alumno</b> y contraseña <b>lab2027</b>.",
+    goal: "Inicia sesión en el registro privado y descarga la imagen indicada.",
+    hints: [
+      "El error unauthorized indica que el registro requiere autenticación.",
+      "Inicia sesión en registry.local antes de volver a descargar.",
+      "Ejecuta podman login registry.local -u alumno y luego podman pull registry.local/equipo/web:v3."
+    ],
+    solution: "1. podman login registry.local -u alumno\n2. podman pull registry.local/equipo/web:v3\n\nLa contraseña se introduce en el prompt del login.",
+    start: "Pipeline #284 — FAILED\n\nError: unauthorized: authentication required\nRegistry: registry.local",
+    steps: ["Autenticarse", "Descargar imagen"],
+    run(cmd, s) {
+      if (is(cmd, "podman login registry.local -u alumno", "podman login -u alumno registry.local")) {
+        s.a = true;
+        return { ok: ["Password: ********", "Login Succeeded!"] };
+      }
+      if (is(cmd, "podman pull registry.local/equipo/web:v3")) {
+        if (!s.a) return { error: "El registro ha rechazado la descarga. Autentícate primero." };
+        s.b = true;
+        return { ok: [
+          "Trying to pull registry.local/equipo/web:v3...",
+          "Getting image source signatures",
+          "Copying blob 1/3",
+          "Copying blob 2/3",
+          "Copying blob 3/3",
+          "Storing signatures",
+          "v3: image pulled successfully"
+        ] };
+      }
+      return null;
+    },
+    done: s => s.b
+  },
+  {
+    id: "INC-006", tag: "REDES", level: "AVANZADO",
+    title: "Dos contenedores que no se encuentran",
+    intro: "El frontend y el backend están activos, pero el frontend no puede resolver el nombre del servicio backend.",
+    context: "Ambos contenedores están conectados a la red por defecto. Necesitas una red definida por el usuario para habilitar la resolución DNS entre ellos.",
+    goal: "Crea la red <b>app-net</b> y conecta a ella los contenedores <b>frontend</b> y <b>backend</b>.",
+    hints: [
+      "Comprueba si existe una red definida por el usuario para la aplicación.",
+      "Crea app-net y conecta a ella ambos contenedores existentes.",
+      "Usa podman network create app-net y después podman network connect app-net frontend y backend."
+    ],
+    solution: "1. podman network create app-net\n2. podman network connect app-net frontend\n3. podman network connect app-net backend\n\nLos contenedores de una red definida por el usuario pueden localizarse por nombre.",
+    start: "Health check:\nfrontend: running\nbackend: running\n\nfrontend → backend: getaddrinfo ENOTFOUND backend",
+    steps: ["Crear red", "Conectar frontend", "Conectar backend"],
+    run(cmd, s) {
+      if (is(cmd, "podman network create app-net")) {
+        s.a = true;
+        return { ok: ["app-net"] };
+      }
+      if (is(cmd, "podman network connect app-net frontend")) {
+        if (!s.a) return { error: "La red app-net no existe. Créala primero." };
+        s.b = true;
+        return [""];
+      }
+      if (is(cmd, "podman network connect app-net backend")) {
+        if (!s.b) return { error: "Conecta primero frontend a app-net." };
+        s.c = true;
+        return [""];
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-007", tag: "AUTOMATIZACIÓN", level: "AVANZADO",
+    title: "El servicio se detiene al cerrar sesión",
+    intro: "El servicio worker deja de ejecutarse cuando su propietario cierra sesión en el servidor.",
+    context: "worker es un Quadlet de usuario correctamente instalado. El valor Linger del usuario es no.",
+    goal: "Comprueba el estado de Linger y actívalo para que systemd --user permanezca activo tras el cierre de sesión.",
+    hints: [
+      "Comprueba el valor Linger del usuario actual.",
+      "Los Quadlets rootless son servicios de usuario; el gestor de usuario se detiene al cerrar sesión si no hay linger.",
+      "Usa sudo loginctl enable-linger $USER y verifica que el valor pase a yes."
+    ],
+    solution: "1. loginctl show-user $USER -p Linger\n2. sudo loginctl enable-linger $USER\n3. loginctl show-user $USER -p Linger\n\nEl Quadlet debe estar habilitado para default.target.",
+    start: "Aviso del servicio: worker dejó de ejecutarse al cerrar sesión.\n\nQuadlet: ~/.config/containers/systemd/worker.container\nInstall: WantedBy=default.target\nLinger: no",
+    steps: ["Comprobar Linger", "Activar permanencia", "Verificar el cambio"],
+    run(cmd, s) {
+      if (is(cmd, "loginctl show-user $user -p linger") && !s.b) {
+        s.a = true;
+        return ["Linger=no"];
+      }
+      if (is(cmd, "sudo loginctl enable-linger $user")) {
+        if (!s.a) return { error: "Comprueba primero el valor actual de Linger." };
+        s.b = true;
+        return { ok: ["Linger enabled for alumno"] };
+      }
+      if (is(cmd, "loginctl show-user $user -p linger") && s.b) {
+        s.c = true;
+        return ["Linger=yes"];
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-008", tag: "INSTALACIÓN", level: "BÁSICO",
+    title: "Los contenedores no aparecen",
+    intro: "Una comprobación ejecutada con sudo ve un almacén distinto al del usuario alumno.",
+    context: "El informe obtenido con sudo muestra rootless: false. El trabajo diario del laboratorio debe realizarse como usuario normal.",
+    goal: "Confirma el modo rootless sin sudo y crea el servicio desde el almacén del usuario.",
+    hints: [
+      "Consulta el valor rootless que muestra podman info.",
+      "Compara podman info con sudo y sin sudo: Podman mantiene almacenes distintos.",
+      "Repite podman info sin sudo y lanza el contenedor también sin sudo."
+    ],
+    solution: "1. sudo podman info --format 'rootless={{.Host.Security.Rootless}}'\n2. podman info --format 'rootless={{.Host.Security.Rootless}}'\n3. podman run -d --name web -p 8080:80 docker.io/library/nginx:alpine\n\nEl modo recomendado en los apuntes es rootless, usando el usuario normal.",
+    start: "Informe de la tarea programada:\n\nsudo podman info → rootless: false\npodman ps (como alumno) → no muestra el contenedor\n\nComprueba qué almacén debes usar en el laboratorio.",
+    steps: ["Comparar modo rootless", "Verificar como usuario", "Crear sin sudo"],
+    run(cmd, s) {
+      if (is(cmd, "sudo podman info --format rootless={{.host.security.rootless}}")) {
+        s.a = true;
+        return ["rootless=false", "graphRoot=/var/lib/containers/storage"];
+      }
+      if (is(cmd, "podman info --format rootless={{.host.security.rootless}}")) {
+        if (!s.a) return { error: "Compara primero el resultado de la comprobación ejecutada con sudo." };
+        s.b = true;
+        return ["rootless=true", "graphRoot=/home/alumno/.local/share/containers/storage"];
+      }
+      if (hasAll(cmd, ["podman run", "-d", "--name web", "-p 8080:80", "docker.io/library/nginx:alpine"])) {
+        if (!s.b) return { error: "Comprueba primero el modo rootless como usuario normal." };
+        s.c = true;
+        return { ok: ["Container started: web", "0.0.0.0:8080 -> 80/tcp"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-009", tag: "INSTALACIÓN", level: "INTERMEDIO",
+    title: "No hay rangos subordinados",
+    intro: "El arranque rootless falla porque Podman no encuentra rangos UID/GID suficientes para alumno.",
+    context: "Las comprobaciones de /etc/subuid y /etc/subgid no devuelven una línea para el usuario.",
+    goal: "Comprueba ambos ficheros, asigna un rango no solapado, vuelve a iniciar sesión y ejecuta la migración del almacén.",
+    hints: [
+      "Busca el usuario actual en /etc/subuid y /etc/subgid.",
+      "El temario muestra usermod para asignar rangos subordinados; hay que volver a iniciar sesión.",
+      "Tras asignar el rango y reabrir sesión, ejecuta podman system migrate."
+    ],
+    solution: "1. grep \"^$USER:\" /etc/subuid /etc/subgid\n2. sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 $USER\n\nCierra la sesión y vuelve a entrar.\n3. podman system migrate\n\nAntes de asignar el rango, comprueba que no se solapa con los de otros usuarios.",
+    start: "Error al crear el contenedor:\n\ninsufficient subuid ranges for user \"alumno\"\n\nComprueba la configuración de rangos del usuario.",
+    steps: ["Comprobar rangos", "Asignar UID/GID", "Releer configuración"],
+    run(cmd, s) {
+      if (is(cmd, "grep \"^$user:\" /etc/subuid /etc/subgid", "grep ^$user: /etc/subuid /etc/subgid")) {
+        s.a = true;
+        return ["(sin resultados para alumno)"];
+      }
+      if (hasAll(cmd, ["sudo usermod", "--add-subuids 100000-165535", "--add-subgids 100000-165535", "$user"])) {
+        if (!s.a) return { error: "Comprueba primero los ficheros de rangos." };
+        s.b = true;
+        return { ok: ["Rango asignado a alumno.", "Cierra la sesión y vuelve a entrar antes de continuar."] };
+      }
+      if (is(cmd, "podman system migrate")) {
+        if (!s.b) return { error: "Asigna primero los rangos y vuelve a iniciar sesión." };
+        s.c = true;
+        return { ok: ["Reinitializing containers storage", "Migration completed"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-010", tag: "INSTALACIÓN", level: "INTERMEDIO",
+    title: "Falta newuidmap",
+    intro: "Podman rootless no puede crear el mapeo de usuarios necesario para arrancar un contenedor.",
+    context: "El error exacto es: newuidmap: executable file not found in $PATH. El laboratorio usa Debian.",
+    goal: "Instala el paquete requerido y vuelve a probar un contenedor efímero.",
+    hints: [
+      "El mensaje indica que falta un ejecutable del sistema.",
+      "En Debian y Ubuntu, el paquete de estas herramientas se llama uidmap.",
+      "Instala uidmap con apt y repite la prueba con Alpine."
+    ],
+    solution: "1. sudo apt install -y uidmap\n2. podman run --rm docker.io/library/alpine:latest echo \"Todo funciona\"",
+    start: "Error:\n\ncommand required for rootless mode with multiple IDs: exec: \"newuidmap\": executable file not found in $PATH",
+    steps: ["Instalar uidmap", "Probar Podman"],
+    run(cmd, s) {
+      if (is(cmd, "sudo apt install -y uidmap")) {
+        s.a = true;
+        return { ok: ["Reading package lists...", "uidmap instalado correctamente"] };
+      }
+      if (hasAll(cmd, ["podman run", "--rm", "docker.io/library/alpine:latest", "echo", "todo funciona"])) {
+        if (!s.a) return { error: "Instala primero uidmap." };
+        s.b = true;
+        return { ok: ["Todo funciona"] };
+      }
+      return null;
+    },
+    done: s => s.b
+  },
+  {
+    id: "INC-011", tag: "IMÁGENES", level: "BÁSICO",
+    title: "Podman no resuelve nginx",
+    intro: "La descarga de una imagen falla antes de crear el contenedor.",
+    context: "El error dice que el nombre corto nginx no se resolvió y no hay registros de búsqueda configurados.",
+    goal: "Descarga nginx usando el nombre completo del registro y del repositorio.",
+    hints: [
+      "El error habla de una referencia de imagen ambigua.",
+      "Incluye el registro y el espacio de nombres en el nombre de la imagen.",
+      "Prueba podman pull docker.io/library/nginx:alpine."
+    ],
+    solution: "1. podman pull nginx   # reproduce el error de nombre corto\n2. podman pull docker.io/library/nginx:alpine\n\nEl nombre completo evita depender de registros de búsqueda implícitos.",
+    start: "Pipeline de imágenes — FAILED\n\nError: short-name \"nginx\" did not resolve to an alias and no unqualified-search registries are defined",
+    steps: ["Diagnosticar referencia", "Descargar imagen completa"],
+    run(cmd, s) {
+      if (is(cmd, "podman pull nginx")) {
+        return { error: "short-name \"nginx\" did not resolve to an alias and no unqualified-search registries are defined" };
+      }
+      if (is(cmd, "podman pull docker.io/library/nginx:alpine")) {
+        s.a = true;
+        s.b = true;
+        return { ok: ["Trying to pull docker.io/library/nginx:alpine...", "Storing signatures", "Image pulled successfully"] };
+      }
+      return null;
+    },
+    done: s => s.b
+  },
+  {
+    id: "INC-012", tag: "REDES", level: "BÁSICO",
+    title: "El puerto 80 da error de permisos",
+    intro: "Un usuario rootless intenta publicar un servicio web en el puerto 80 del host.",
+    context: "El proceso escucha en el puerto 80 del contenedor, pero Linux reserva los puertos del host inferiores a 1024.",
+    goal: "Publica el puerto 80 del contenedor en un puerto alto del host.",
+    hints: [
+      "El permiso se refiere al puerto del host.",
+      "Mantén el puerto interno 80, pero elige un puerto del host superior a 1023.",
+      "Cambia -p 80:80 por -p 8080:80."
+    ],
+    solution: "1. podman run -d --name web -p 80:80 docker.io/library/nginx:alpine   # falla en rootless\n2. podman run -d --name web -p 8080:80 docker.io/library/nginx:alpine\n\nEn -p HOST:CONTENEDOR, el host va primero.",
+    start: "Error al publicar el puerto:\n\npermission denied: ports below 1024 require privileges\n\nNo se debe resolver este caso ejecutando Podman con sudo.",
+    steps: ["Elegir puerto alto", "Arrancar con publicación"],
+    run(cmd, s) {
+      if (hasAll(cmd, ["podman run", "-p 80:80", "docker.io/library/nginx:alpine"])) {
+        return { error: "permission denied: ports below 1024 require privileges" };
+      }
+      if (hasAll(cmd, ["podman run", "-d", "--name web", "-p 8080:80", "docker.io/library/nginx:alpine"])) {
+        s.a = true;
+        s.b = true;
+        return { ok: ["Container started: web", "0.0.0.0:8080 -> 80/tcp"] };
+      }
+      return null;
+    },
+    done: s => s.b
+  },
+  {
+    id: "INC-013", tag: "ALMACENAMIENTO", level: "INTERMEDIO",
+    title: "SELinux bloquea el montaje",
+    intro: "En Fedora, Nginx no puede leer los ficheros de la carpeta montada desde el host.",
+    context: "getenforce devuelve Enforcing. El bind mount de web se creó sin etiqueta SELinux.",
+    goal: "Recrea web con una etiqueta privada para ese bind mount.",
+    hints: [
+      "Comprueba el estado de SELinux con getenforce.",
+      "Para un bind mount usado por un solo contenedor, el temario indica el sufijo privado.",
+      "Añade :Z al montaje /home/alumno/site:/usr/share/nginx/html."
+    ],
+    solution: "1. getenforce\n2. podman rm -f web\n3. podman run -d --name web -p 8080:80 -v /home/alumno/site:/usr/share/nginx/html:Z docker.io/library/nginx:alpine\n\n:Z es privado; :z es compartido entre varios contenedores.",
+    start: "Alerta de la aplicación:\n\nweb: permission denied al acceder al contenido del sitio\nSistema: Fedora\nBind mount: /home/alumno/site:/usr/share/nginx/html",
+    steps: ["Comprobar SELinux", "Eliminar contenedor anterior", "Recrear con :Z"],
+    run(cmd, s) {
+      if (is(cmd, "getenforce")) {
+        s.a = true;
+        return ["Enforcing"];
+      }
+      if (is(cmd, "podman rm -f web")) {
+        if (!s.a) return { error: "Comprueba primero el estado de SELinux." };
+        s.b = true;
+        return ["web"];
+      }
+      if (hasAll(cmd, ["podman run", "-d", "--name web", "-p 8080:80", "-v /home/alumno/site:/usr/share/nginx/html:Z", "docker.io/library/nginx:alpine"])) {
+        if (!s.b) return { error: "Elimina primero el contenedor con el montaje anterior." };
+        s.c = true;
+        return { ok: ["Container started: web", "SELinux label applied to bind mount"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-014", tag: "ALMACENAMIENTO", level: "INTERMEDIO",
+    title: "El bind mount tiene permisos inesperados",
+    intro: "Los ficheros que crea una aplicación dentro de un bind mount no conservan el UID del usuario del host.",
+    context: "El contenedor se ejecuta rootless y monta /home/alumno/labs/app en /app. El proyecto necesita conservar el UID del usuario.",
+    goal: "Recrea app con el mapeo de usuario keep-id.",
+    hints: [
+      "El bind mount usa los permisos y propietarios del host.",
+      "Hay una opción de Podman para mapear el UID del usuario al del contenedor.",
+      "Añade --userns=keep-id al comando podman run."
+    ],
+    solution: "1. podman rm -f app\n2. podman run -d --name app --userns=keep-id -v /home/alumno/labs/app:/app localhost/mi-app:1.0\n\nkeep-id conserva el UID del usuario al usar el bind mount rootless.",
+    start: "Parte de la aplicación:\n\nBind mount: /home/alumno/labs/app:/app\nSíntoma: el propietario de los ficheros creados dentro no coincide con el UID esperado en el host.",
+    steps: ["Eliminar contenedor anterior", "Recrear con keep-id"],
+    run(cmd, s) {
+      if (is(cmd, "podman rm -f app")) {
+        s.a = true;
+        return ["app"];
+      }
+      if (hasAll(cmd, ["podman run", "-d", "--name app", "--userns=keep-id", "-v /home/alumno/labs/app:/app", "localhost/mi-app:1.0"])) {
+        if (!s.a) return { error: "Elimina primero app para cambiar su configuración de montaje." };
+        s.b = true;
+        return { ok: ["Container started: app", "User namespace: keep-id"] };
+      }
+      return null;
+    },
+    done: s => s.b
+  },
+  {
+    id: "INC-015", tag: "COMPOSE", level: "INTERMEDIO",
+    title: "podman compose no encuentra proveedor",
+    intro: "El equipo intenta levantar la aplicación con podman compose, pero el proveedor no está instalado.",
+    context: "El error de la terminal es no such file or directory. El laboratorio usa el proveedor Python podman-compose.",
+    goal: "Instala el proveedor y levanta los servicios Compose.",
+    hints: [
+      "podman compose es un envoltorio que delega en una herramienta externa.",
+      "Los apuntes muestran pipx para instalar el proveedor Python.",
+      "Ejecuta pipx install podman-compose y después podman compose up -d."
+    ],
+    solution: "1. pipx install podman-compose\n2. podman-compose --version\n3. podman compose up -d\n\npodman compose delega las operaciones en un proveedor externo.",
+    start: "Desde ~/labs/tienda:\n\n$ podman compose up -d\nError: no such file or directory: compose provider not found",
+    steps: ["Instalar proveedor", "Verificar proveedor", "Levantar aplicación"],
+    run(cmd, s) {
+      if (is(cmd, "pipx install podman-compose")) {
+        s.a = true;
+        return { ok: ["Installing podman-compose...", "Successfully installed podman-compose"] };
+      }
+      if (is(cmd, "podman-compose --version")) {
+        if (!s.a) return { error: "Instala primero el proveedor podman-compose." };
+        s.b = true;
+        return ["podman-compose version 1.x"];
+      }
+      if (is(cmd, "podman compose up -d")) {
+        if (!s.a) return { error: "no such file or directory: compose provider not found" };
+        if (!s.b) return { error: "Verifica primero que el proveedor esté instalado." };
+        s.c = true;
+        return { ok: ["Creating network tienda_back", "Creating tienda_db_1 ... done", "Creating tienda_api_1 ... done"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-016", tag: "COMPOSE", level: "AVANZADO",
+    title: "La herramienta no conecta con la API",
+    intro: "Una herramienta compatible con la API de Docker no puede conectarse a Podman.",
+    context: "El socket rootless podman.socket está inactivo. La herramienta espera la ruta indicada por DOCKER_HOST.",
+    goal: "Activa el socket de usuario, configura DOCKER_HOST y comprueba el endpoint _ping.",
+    hints: [
+      "Comprueba el estado de podman.socket con systemctl --user.",
+      "Activa el socket con systemctl --user enable --now podman.socket.",
+      "Exporta DOCKER_HOST=unix://${XDG_RUNTIME_DIR}/podman/podman.sock y usa curl con --unix-socket para probar /_ping."
+    ],
+    solution: "1. systemctl --user is-active podman.socket\n2. systemctl --user enable --now podman.socket\n3. export DOCKER_HOST=unix://${XDG_RUNTIME_DIR}/podman/podman.sock\n4. curl -s --unix-socket \"$XDG_RUNTIME_DIR/podman/podman.sock\" http://d/_ping\n\nLa respuesta esperada es OK.",
+    start: "Herramienta externa:\n\nfailed to connect to the docker API\nSocket rootless esperado: $XDG_RUNTIME_DIR/podman/podman.sock",
+    steps: ["Comprobar socket", "Activarlo", "Configurar DOCKER_HOST", "Probar API"],
+    run(cmd, s) {
+      if (is(cmd, "systemctl --user is-active podman.socket")) {
+        s.a = true;
+        return ["inactive"];
+      }
+      if (is(cmd, "systemctl --user enable --now podman.socket")) {
+        if (!s.a) return { error: "Comprueba primero el estado actual del socket." };
+        s.b = true;
+        return { ok: ["Created symlink .../podman.socket", "Socket activated"] };
+      }
+      if (is(cmd, "export DOCKER_HOST=unix://${xdg_runtime_dir}/podman/podman.sock")) {
+        if (!s.b) return { error: "Activa primero podman.socket." };
+        s.c = true;
+        return ["DOCKER_HOST=unix://${XDG_RUNTIME_DIR}/podman/podman.sock"];
+      }
+      if (hasAll(cmd, ["curl", "-s", "--unix-socket", "$xdg_runtime_dir/podman/podman.sock", "http://d/_ping"])) {
+        if (!s.c) return { error: "Configura primero DOCKER_HOST." };
+        s.d = true;
+        return { ok: ["OK"] };
+      }
+      return null;
+    },
+    done: s => s.d
+  },
+  {
+    id: "INC-017", tag: "QUADLETS", level: "AVANZADO",
+    title: "El Quadlet no refleja el cambio",
+    intro: "Se ha corregido web.container, pero systemd sigue usando la definición anterior o no encuentra web.service.",
+    context: "El fichero ya está en ~/.config/containers/systemd/web.container. Falta recargar la configuración del gestor de usuario.",
+    goal: "Recarga systemd, comprueba que el Quadlet está cargado y arranca web.",
+    hints: [
+      "Lista los Quadlets cargados con podman quadlet list.",
+      "Después de editar un Quadlet, systemd necesita que releas la configuración.",
+      "Ejecuta systemctl --user daemon-reload, revisa la lista y arranca web."
+    ],
+    solution: "1. systemctl --user daemon-reload\n2. podman quadlet list\n3. systemctl --user start web\n4. systemctl --user status web\n\nEl generador de Quadlets crea web.service a partir de web.container.",
+    start: "Error de systemd:\n\nFailed to start web.service: Unit not found\n\nEl fichero web.container ya se corrigió. Comprueba qué ha cargado el generador.",
+    steps: ["Recargar systemd", "Comprobar Quadlet", "Arrancar servicio", "Verificar estado"],
+    run(cmd, s) {
+      if (is(cmd, "systemctl --user daemon-reload")) {
+        s.a = true;
+        return { ok: ["Reloading user systemd configuration"] };
+      }
+      if (is(cmd, "podman quadlet list")) {
+        if (!s.a) return { error: "Recarga primero la configuración de systemd --user." };
+        s.b = true;
+        return ["NAME           STATE   GENERATED FILENAME", "web.container  loaded  /run/user/1000/systemd/generator/web.service"];
+      }
+      if (is(cmd, "systemctl --user start web")) {
+        if (!s.b) return { error: "Comprueba primero que el generador ha cargado web.container." };
+        s.c = true;
+        return { ok: ["Started web.service"] };
+      }
+      if (is(cmd, "systemctl --user status web")) {
+        if (!s.c) return { error: "Arranca primero el servicio web." };
+        s.d = true;
+        return ["web.service - Servidor web Nginx", "Active: active (running)"];
+      }
+      return null;
+    },
+    done: s => s.d
+  }
+];
+
+const missions = encounters;
+const OFFICE_STORIES = [
+  { location: "Zona de Desarrollo", dialogue: [
+    { speaker: "Elena · mentora", text: "Bienvenido a tus prácticas. No esperamos que lo sepas todo: empieza observando y pregunta cuando lo necesites." },
+    { speaker: "Tú · alumno", text: "Empiezo desde cero. Voy a escuchar al equipo y resolver una cosa cada vez." }
+  ]},
+  { location: "Puesto de Aplicaciones", dialogue: [
+    { speaker: "Nora · desarrollo", text: "La página carga, pero nadie consigue llegar a la API. ¿Puedes investigar conmigo?" },
+    { speaker: "Tú · alumno", text: "Claro. Primero quiero entender qué ve el sistema, después decidiré qué cambiar." }
+  ]},
+  { location: "Rincón de Datos", dialogue: [
+    { speaker: "Ivo · datos", text: "La base de datos volvió a arrancar y parece vacía. Me preocupa perder el trabajo del equipo." },
+    { speaker: "Tú · alumno", text: "Voy a averiguar dónde deberían guardarse esos datos antes de tocar nada." }
+  ]},
+  { location: "Mesa de Configuración", dialogue: [
+    { speaker: "Nora · desarrollo", text: "El servicio arranca, pero se comporta como si no conociera la base de datos." },
+    { speaker: "Tú · alumno", text: "Puede que falte una pieza de configuración. Lo comprobaré paso a paso." }
+  ]},
+  { location: "Ventanilla de Imágenes", dialogue: [
+    { speaker: "Leo · operaciones", text: "El equipo publicó una imagen nueva, pero este puesto no logra encontrarla." },
+    { speaker: "Tú · alumno", text: "Antes de asumir que no existe, revisaré de dónde se puede obtener." }
+  ]},
+  { location: "Pasillo de Redes", dialogue: [
+    { speaker: "Nora · desarrollo", text: "Mi aplicación está bien. El problema tiene que ser de la red." },
+    { speaker: "Leo · redes", text: "La red funciona. Esos dos servicios ni siquiera están presentándose entre sí." }
+  ], confrontation: {
+    left: "DESARROLLO",
+    right: "REDES",
+    leftLine: "«La aplicación está bien; la conexión falla.»",
+    rightLine: "«La red responde; falta coordinación entre servicios.»"
+  }},
+  { location: "Puesto de Guardia", dialogue: [
+    { speaker: "Elena · mentora", text: "Al cerrar la sesión, el servicio desaparece. El equipo quiere que siga disponible." },
+    { speaker: "Tú · alumno", text: "Voy entendiendo que el ciclo de vida importa tanto como el contenedor." }
+  ]},
+  { location: "Consola del Sistema", dialogue: [
+    { speaker: "Sam · soporte", text: "Los contenedores están ahí, pero esta sesión no los muestra donde esperamos." },
+    { speaker: "Tú · alumno", text: "Comprobaré qué usuario y qué entorno están mirando." }
+  ]},
+  { location: "Administración de Usuarios", dialogue: [
+    { speaker: "Elena · mentora", text: "El aislamiento rootless depende de que el sistema reserve rangos para tu usuario." },
+    { speaker: "Tú · alumno", text: "Ya sé que no debo saltarme las comprobaciones previas." }
+  ]},
+  { location: "Banco de Herramientas", dialogue: [
+    { speaker: "Sam · soporte", text: "La instalación parece completa, pero una herramienta necesaria no está disponible." },
+    { speaker: "Tú · alumno", text: "Buscaré qué componente falta y validaré el arreglo con una prueba sencilla." }
+  ]},
+  { location: "Catálogo de Imágenes", dialogue: [
+    { speaker: "Leo · operaciones", text: "Alguien pidió una imagen con un nombre corto y el registro no la reconoce." },
+    { speaker: "Tú · alumno", text: "Los nombres pueden esconder más información de la que parece." }
+  ]},
+  { location: "Entrada de la Oficina", dialogue: [
+    { speaker: "Nora · desarrollo", text: "La aplicación está viva por dentro, pero nadie puede entrar desde el navegador." },
+    { speaker: "Tú · alumno", text: "Voy a distinguir el puerto del servicio del puerto que ve la oficina." }
+  ]},
+  { location: "Laboratorio Web", dialogue: [
+    { speaker: "Sam · soporte", text: "El montaje está en su sitio, pero el sistema de seguridad lo está bloqueando." },
+    { speaker: "Tú · alumno", text: "Aprendí que los permisos también dependen de las reglas de seguridad." }
+  ]},
+  { location: "Mesa de Proyectos", dialogue: [
+    { speaker: "Nora · desarrollo", text: "La aplicación arranca con una identidad que no coincide con quien trabaja aquí." },
+    { speaker: "Tú · alumno", text: "Voy a buscar una forma de mantener los permisos coherentes." }
+  ]},
+  { location: "Sala de Integración", dialogue: [
+    { speaker: "Elena · mentora", text: "El equipo comparte una definición de servicios, pero falta una pieza en este entorno." },
+    { speaker: "Tú · alumno", text: "Ahora puedo investigar también las herramientas que conectan todo el flujo." }
+  ]},
+  { location: "Centro de Automatización", dialogue: [
+    { speaker: "Sam · soporte", text: "La integración espera una interfaz compatible, pero no consigue hablar con el servicio." },
+    { speaker: "Tú · alumno", text: "Voy a confirmar el estado del servicio y la ruta que debería utilizar el cliente." }
+  ]},
+  { location: "Cuarto de Servicios", dialogue: [
+    { speaker: "Elena · mentora", text: "Llegaste al último caso. Ya no eres la persona que entró sin saber por dónde empezar." },
+    { speaker: "Tú · alumno", text: "Vamos a restaurar este servicio. Después, quiero ayudar a quien empiece sus prácticas." }
+  ]}
+];
+missions.forEach((mission, i) => { mission.story = OFFICE_STORIES[i]; });
+/* ---------- estado de la partida ---------- */
+let index = 0;
+let view = "intro";
+const progress  = missions.map(() => ({}));
+const logs      = missions.map(() => []);
+const completed = new Set();
+const attempted = missions.map(() => false);
+const hintIndex = missions.map(() => 0);
+const solutionOpen = missions.map(() => false);
+const impactRemaining = missions.map(() => 100);
+const turnCounts = missions.map(() => 0);
+const dialogueIndex = missions.map(() => 0);
+const storyFinished = missions.map(() => false);
+let score = 0;
+let xp = 0;
+let soundEnabled = false;
+let audioContext = null;
+let audioUnavailable = false;
+const activeOscillators = new Set();
+
+const POINTS    = 100;
+const HINT_COSTS = [15, 15, 20];
+const RANKS = [
+  { wins: 0, label: "Practicante · Nivel 0" },
+  { wins: 4, label: "Aprendiz de Podman" },
+  { wins: 8, label: "Operador de Podman" },
+  { wins: 13, label: "Especialista Podman" },
+  { wins: missions.length, label: "Héroe de Podman de la oficina" }
+];
+
+function updateSoundControl() {
+  const button = el("sound-toggle");
+  button.setAttribute("aria-pressed", String(soundEnabled));
+  button.setAttribute(
+    "aria-label",
+    soundEnabled ? "Desactivar efectos de sonido" : "Activar efectos de sonido"
+  );
+  button.textContent = audioUnavailable
+    ? soundEnabled ? "♫ Audio no disponible" : "♫ Audio no disponible · apagado"
+    : soundEnabled ? "♫ Sonido: activado" : "♫ Sonido: desactivado";
+}
+
+function stopActiveAudio() {
+  activeOscillators.forEach(oscillator => {
+    try { oscillator.stop(); } catch (_) {}
+  });
+  activeOscillators.clear();
+}
+
+function toggleSound() {
+  if (soundEnabled) {
+    soundEnabled = false;
+    stopActiveAudio();
+    updateSoundControl();
+    return;
+  }
+  soundEnabled = true;
+  updateSoundControl();
+  playCue("start");
+}
+
+function playCue(cue) {
+  if (!soundEnabled || audioUnavailable) return;
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) {
+    audioUnavailable = true;
+    updateSoundControl();
+    return;
+  }
+  try {
+    if (!audioContext || audioContext.state === "closed") {
+      audioContext = new AudioContextConstructor();
+    }
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(() => {
+        audioUnavailable = true;
+        stopActiveAudio();
+        updateSoundControl();
+      });
+    }
+    const notes = cue === "victory"
+      ? [523, 659, 784, 1046]
+      : cue === "start"
+        ? [440, 554, 659]
+        : [392, 523];
+    const startAt = audioContext.currentTime;
+    notes.forEach((frequency, noteIndex) => {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const starts = startAt + noteIndex * 0.095;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, starts);
+      gain.gain.setValueAtTime(0.0001, starts);
+      gain.gain.exponentialRampToValueAtTime(0.075, starts + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, starts + 0.17);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      activeOscillators.add(oscillator);
+      oscillator.onended = () => activeOscillators.delete(oscillator);
+      oscillator.start(starts);
+      oscillator.stop(starts + 0.18);
+    });
+  } catch (_) {
+    audioUnavailable = true;
+    stopActiveAudio();
+    updateSoundControl();
+  }
+}
+
+el("sound-toggle").addEventListener("click", toggleSound);
+
+let history = [], hIdx = -1, draft = "";
+
+/* ---------- render de terminal ---------- */
+function add(text, cls = "out", record = true) {
+  if (text === "" || text == null) return;
+  if (record) logs[index].push({ t: text, c: cls });
+  const out = el("battle-log");
+  const d = document.createElement("div");
+  d.className = "line " + cls;
+  d.textContent = text;
+  out.append(d);
+  out.scrollTop = out.scrollHeight;
+}
+
+function renderLog() {
+  el("battle-log").innerHTML = "";
+  logs[index].forEach(({ t, c }) => add(t, c, false));
+}
+
+/* ---------- shell genérica ---------- */
+const HELP = [
+  "Comandos simulados en este laboratorio:",
+  "  podman ps [-a]           lista contenedores",
+  "  podman images            lista imágenes",
+  "  podman logs <c>          muestra los logs de un contenedor",
+  "  podman inspect <c>       inspecciona un contenedor",
+  "  podman port <c>          muestra los puertos publicados",
+  "  podman start|stop|rm     gestiona contenedores",
+  "  podman run ...           crea un contenedor",
+  "  podman volume|network    volúmenes y redes",
+  "  podman login|pull|compose|quadlet|system",
+  "  systemctl --user · loginctl · pipx · grep · getenforce · curl",
+  "  clear · history · help",
+  "",
+  "Solo simula los comandos de estas incidencias; no ejecuta nada en el host.",
+  "Atajos: ↑↓ historial · Tab autocompletar · Ctrl+L limpiar · Ctrl+C cancelar"
+].join("\n");
+
+const FALLBACK_LOGS = {
+  api: ["[api] server listening on 0.0.0.0:3000", "[api] GET /health 200 3ms"],
+  frontend: ["/docker-entrypoint.sh: Configuration complete, ready to start", "nginx/1.29.1"],
+  backend: ["Starting application...", "ERROR: required environment variable DATABASE_URL is not set"],
+  db: ["PostgreSQL init process complete; ready for start up."],
+  worker: ["worker ready, waiting for jobs..."]
+};
+
+function shellFallback(cmd) {
+  if (cmd === "podman --version" || cmd === "podman version") return ["podman version 5.4.2"];
+
+  if (cmd === "podman info") return [
+    "host:",
+    "  arch: amd64",
+    "  os: linux",
+    "store:",
+    "  graphDriverName: overlay",
+    "  graphRoot: /home/alumno/.local/share/containers/storage",
+    "version:",
+    "  APIVersion: 5.4.2"
+  ];
+
+  if (cmd === "podman ps" || cmd === "podman container ls") return [
+    "CONTAINER ID  IMAGE                   STATUS       NAMES",
+    "a84d2f10      docker.io/library/nginx Up 12 min    proxy"
+  ];
+
+  if (cmd === "podman ps -a" || cmd === "podman ps --all" || cmd === "podman container ls -a") return [
+    "CONTAINER ID  IMAGE                   STATUS                     NAMES",
+    "a84d2f10      docker.io/library/nginx Up 12 minutes              proxy",
+    "c91d3a7f      docker.io/library/nginx Exited (0) 2 minutes ago     frontend",
+    "7b2e9c41      docker.io/library/node:20 Up 3 hours               api"
+  ];
+
+  if (cmd === "podman images" || cmd === "podman image ls") return [
+    "REPOSITORY                  TAG      IMAGE ID      CREATED       SIZE",
+    "docker.io/library/nginx     latest   a1b2c3d4e5    2 weeks ago   187 MB",
+    "docker.io/library/node      20       f6g7h8i9j0    3 weeks ago   1.1 GB",
+    "docker.io/library/postgres   16       k1l2m3n4o5    4 weeks ago   432 MB"
+  ];
+
+  if (cmd === "podman network ls") return [
+    "NETWORK ID    NAME      DRIVER",
+    "8f3c2a1b      podman    bridge"
+  ];
+
+  if (cmd === "podman volume ls") return [
+    "DRIVER      VOLUME NAME",
+    "local       (ninguno)"
+  ];
+
+  const logsMatch = cmd.match(/^podman logs (\S+)$/);
+  if (logsMatch) {
+    const name = logsMatch[1];
+    return FALLBACK_LOGS[name] ? FALLBACK_LOGS[name] : { error: "no such container: " + name };
+  }
+
+  const inspectMatch = cmd.match(/^podman inspect (\S+)$/);
+  if (inspectMatch) return { error: "no such object: " + inspectMatch[1] };
+
+  return null;
+}
+
+/* ---------- ejecución simulada de un turno ---------- */
+function execute(raw) {
+  const input = raw.trim();
+  if (!input) return;
+
+  turnCounts[index]++;
+  attempted[index] = true;
+  el("turn-count").textContent = turnCounts[index];
+  add(PROMPT + " " + input, "prompt");
+  history.push(input);
+  hIdx = -1;
+  draft = "";
+  renderSolution();
+
+  if (completed.has(index)) {
+    setFeedback("Este encuentro ya está superado. Avanza al siguiente capítulo.", "green");
+    return;
+  }
+
+  const cmd = norm(input);
+  if (cmd === "clear" || cmd === "cls") {
+    logs[index] = [];
+    el("battle-log").innerHTML = "";
+    setFeedback("Registro de batalla limpio; el turno ya fue consumido.", "muted");
+    return;
+  }
+  if (cmd === "history") {
+    history.forEach((h, i) => add(String(i + 1).padStart(3, " ") + "  " + h, "dim"));
+    return;
+  }
+  if (cmd === "help" || cmd === "?" || cmd === "podman --help" || cmd === "podman") {
+    add(HELP, "dim");
+    return;
+  }
+
+  const mission = missions[index];
+  const state = progress[index];
+  const before = mission.steps.filter((_, i) => stepDone(mission, state, i)).length;
+  let res = mission.run(cmd, state, input);
+  if (res == null) res = shellFallback(cmd);
+
+  if (res == null) {
+    add("bash: " + input.split(/\s+/)[0] + ": command not found", "err");
+    setFeedback("Comando no reconocido en la simulación. No hay daño: prueba otra acción.", "muted");
+    return;
+  }
+  if (res.error) {
+    add("Error: " + res.error, "err");
+    setFeedback("La incidencia sigue abierta; revisa el orden de los pasos e inténtalo de nuevo.", "muted");
+    return;
+  }
+
+  const lines = Array.isArray(res) ? res : res.ok;
+  const last = lines.length - 1;
+  lines.forEach((line, i) => add(line, res.ok && i === last ? "ok" : "out"));
+
+  const after = mission.steps.filter((_, i) => stepDone(mission, state, i)).length;
+  if (after > before) {
+    const previousImpact = impactRemaining[index];
+    impactRemaining[index] = after >= mission.steps.length
+      ? 0
+      : Math.round(100 * (mission.steps.length - after) / mission.steps.length);
+    renderImpact();
+    add("✦ Incidencia mitigada: impacto restante −" + (previousImpact - impactRemaining[index]) + ".", "hit");
+    el("battle-status").textContent = "IMPACTO REDUCIDO";
+  }
+
+  if (mission.done(state)) {
+    finish();
+  } else {
+    setFeedback("Turno " + turnCounts[index] + " · paso " + after + "/" + mission.steps.length + ". Elige la siguiente acción.", after > before ? "green" : "muted");
+    renderSteps();
+  }
+}
+
+/* ---------- interfaz y estado RPG ---------- */
+function setFeedback(text, tone) {
+  const f = el("feedback");
+  f.textContent = text;
+  f.style.color = tone === "green" ? "var(--green)" : tone === "yellow" ? "var(--gold)" : "var(--muted)";
+}
+
+function renderImpact() {
+  const bar = el("incident-impact");
+  const meter = bar.parentElement;
+  bar.dataset.impact = impactRemaining[index];
+  bar.style.width = impactRemaining[index] + "%";
+  meter.setAttribute("aria-valuenow", String(impactRemaining[index]));
+  el("impact-label").textContent = impactRemaining[index] + " / 100";
+}
+
+function renderHintButton() {
+  const i = hintIndex[index];
+  const button = el("hint");
+  if (i >= HINT_COSTS.length || completed.has(index)) {
+    button.textContent = "Pistas agotadas";
+    button.disabled = true;
+    return;
+  }
+  button.textContent = "Pedir pista (−" + HINT_COSTS[i] + " pts)";
+  button.disabled = false;
+}
+
+function renderSolution() {
+  const area = el("solution-area");
+  const button = el("solution-button");
+  const text = el("solution-text");
+  area.hidden = !attempted[index];
+  text.textContent = missions[index].solution || "No hay una solución disponible para esta incidencia.";
+  text.hidden = !solutionOpen[index];
+  button.textContent = solutionOpen[index] ? "Ocultar estrategia" : "Ver estrategia";
+  button.setAttribute("aria-expanded", String(solutionOpen[index]));
+}
+
+function stepDone(m, s, i) {
+  return [s.a, s.b, s.c, s.d][i] === true;
+}
+
+function renderSteps() {
+  const m = missions[index], s = progress[index];
+  const container = el("steps");
+  container.innerHTML = "";
+  let doneCount = 0;
+  m.steps.forEach((label, i) => {
+    const done = stepDone(m, s, i);
+    if (done) doneCount++;
+    const d = document.createElement("div");
+    d.className = "step" + (done ? " done" : "");
+    d.dataset.step = (done ? "✓ " : (i + 1) + " · ") + label;
+    d.title = label;
+    d.setAttribute(
+      "aria-label",
+      "Acción " + (i + 1) + " de " + m.steps.length + ": " + label + (done ? ", completada" : ", pendiente")
+    );
+    container.append(d);
+  });
+  el("step-count").textContent = doneCount + "/" + m.steps.length + " acciones";
+}
+
+function setView(nextView) {
+  view = nextView;
+  el("intro-view").hidden = view !== "intro";
+  el("map-view").hidden = view !== "map";
+  el("story-view").hidden = view !== "story";
+  el("terminal-view").hidden = view !== "terminal";
+}
+
+const PORTRAIT_IDS = new Set([
+  "portrait-student", "portrait-mentor", "portrait-developer",
+  "portrait-network", "portrait-data", "portrait-support",
+  "portrait-luna", "portrait-taro", "portrait-mika"
+]);
+
+function portraitForSpeaker(speaker) {
+  const name = String(speaker || "").split("·")[0].trim().toLocaleLowerCase("es");
+  const cast = {
+    "tú": "portrait-student",
+    "elena": "portrait-mentor",
+    "nora": "portrait-developer",
+    "leo": "portrait-network",
+    "ivo": "portrait-data",
+    "sam": "portrait-support"
+  };
+  return cast[name] || "portrait-student";
+}
+
+function setPortrait(portraitId, label) {
+  const safePortraitId = PORTRAIT_IDS.has(portraitId) ? portraitId : "portrait-student";
+  const image = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  image.setAttribute("class", "portrait-art");
+  image.setAttribute("viewBox", "0 0 180 210");
+  image.setAttribute("role", "img");
+  image.setAttribute("aria-label", "Retrato de " + String(label || "alumno"));
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", "#" + safePortraitId);
+  image.append(use);
+  return image;
+}
+
+function renderMenu() {
+  const menu = el("missions");
+  menu.innerHTML = "";
+  missions.forEach((m, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "encounter" + (completed.has(i) ? " completed" : "");
+    button.dataset.index = i;
+    button.setAttribute("aria-current", i === index ? "step" : "false");
+    button.setAttribute(
+      "aria-label",
+      "Zona " + (i + 1) + ": " + m.story.location + ", " + m.title +
+      (completed.has(i) ? ", restaurada" : i === 0 || completed.has(i - 1) ? ", disponible" : ", bloqueada")
+    );
+    button.disabled = i > 0 && !completed.has(i - 1);
+
+    const number = document.createElement("span");
+    number.className = "num" + (completed.has(i) ? " done" : "");
+    number.textContent = completed.has(i) ? "✓" : String(i + 1).padStart(2, "0");
+    const title = document.createElement("span");
+    title.textContent = m.story.location;
+    const detail = document.createElement("small");
+    detail.textContent = m.id + " · " + m.title;
+    button.append(number, title, detail);
+    button.onclick = () => openLocation(i);
+    menu.append(button);
+  });
+}
+
+function renderStory() {
+  const mission = missions[index];
+  const story = mission.story;
+  const line = story.dialogue[dialogueIndex[index]];
+  el("story-location").textContent = story.location.toUpperCase() + " · " + mission.id;
+  el("story-title").textContent = mission.title;
+  el("story-intro").textContent = mission.intro;
+  el("scene-portrait").replaceChildren(setPortrait(portraitForSpeaker(line.speaker), line.speaker));
+  el("scene-caption").textContent = line.speaker;
+  el("dialogue-speaker").textContent = line.speaker;
+  el("dialogue-text").textContent = line.text;
+  el("dialogue-counter").textContent = (dialogueIndex[index] + 1) + " / " + story.dialogue.length;
+  const faceoff = story.confrontation;
+  el("scene-stage").classList.toggle("is-faceoff", !!faceoff);
+  el("department-faceoff").hidden = !faceoff;
+  if (faceoff) {
+    el("faceoff-left").textContent = faceoff.left;
+    el("faceoff-right").textContent = faceoff.right;
+    el("faceoff-left-line").textContent = faceoff.leftLine;
+    el("faceoff-right-line").textContent = faceoff.rightLine;
+    el("faceoff-left-portrait").replaceChildren(setPortrait("portrait-developer", "Nora · desarrollo"));
+    el("faceoff-right-portrait").replaceChildren(setPortrait("portrait-network", "Leo · redes"));
+  }
+  el("story-next").textContent = dialogueIndex[index] === story.dialogue.length - 1
+    ? "Ir al terminal →"
+    : "Continuar diálogo →";
+}
+
+function currentRank() {
+  return RANKS.filter(rank => completed.size >= rank.wins).at(-1).label;
+}
+
+function refreshMeta() {
+  const rank = currentRank();
+  el("score").textContent = score;
+  el("xp").textContent = xp;
+  el("map-score").textContent = score;
+  el("map-xp").textContent = xp;
+  el("encounter-count").textContent = (index + 1) + "/" + missions.length;
+  el("map-count").textContent = completed.size + " / " + missions.length + " zonas restauradas";
+  el("map-count-terminal").textContent = String(index + 1).padStart(2, "0") + " / " + missions.length;
+  el("trainee-rank").textContent = rank;
+  el("terminal-rank").textContent = rank;
+  el("victory-count").textContent = completed.size + " / " + missions.length;
+  el("progress").style.width = (completed.size / missions.length * 100) + "%";
+  el("next").disabled = false;
+  el("map-guidance").textContent = completed.size === 0
+    ? "Tu mentora te espera en la zona de Desarrollo."
+    : completed.size === missions.length
+      ? "La oficina está restaurada. El equipo ya te reconoce como su héroe de Podman."
+      : "La oficina cuenta contigo. Elige la siguiente zona disponible.";
+  renderHintButton();
+  renderSolution();
+  renderMenu();
+  renderSteps();
+  renderImpact();
+}
+
+function showMap(focusIndex = null) {
+  playCue("scene");
+  setView("map");
+  refreshMeta();
+  if (focusIndex !== null) {
+    const target = document.querySelector('.encounter[data-index="' + focusIndex + '"]');
+    if (target) target.focus();
+  }
+}
+
+function showIntro() {
+  setView("intro");
+  el("intro-start").focus();
+}
+
+function showStory(encounterIndex) {
+  if (encounterIndex > 0 && !completed.has(encounterIndex - 1)) return;
+  index = encounterIndex;
+  if (storyFinished[index]) {
+    showTerminal();
+    return;
+  }
+  playCue("scene");
+  setView("story");
+  renderStory();
+  refreshMeta();
+  el("story-next").focus();
+}
+
+function openLocation(encounterIndex) {
+  if (encounterIndex < 0 || encounterIndex >= missions.length) return;
+  if (encounterIndex > 0 && !completed.has(encounterIndex - 1)) return;
+  index = encounterIndex;
+  showStory(encounterIndex);
+}
+
+function showTerminal() {
+  playCue("scene");
+  setView("terminal");
+  update();
+  if (window.innerWidth > 790) el("command").focus();
+}
+
+function finish() {
+  if (completed.has(index)) return;
+  playCue("victory");
+  completed.add(index);
+  score += POINTS;
+  xp += POINTS;
+  refreshMeta();
+  el("battle-status").textContent = "VICTORIA";
+  setFeedback("✦ Encuentro superado · +" + POINTS + " puntos · +" + POINTS + " EXP", "green");
+  el("victory-title").textContent = "¡Encuentro superado!";
+  el("victory-message").textContent = missions[index].title + " está resuelta. El equipo gana " + POINTS + " puntos y " + POINTS + " EXP.";
+  el("victory-modal").style.display = "flex";
+  el("victory-close").focus();
+}
+
+el("victory-modal").addEventListener("keydown", event => {
+  if (event.key === "Tab" && el("victory-modal").style.display === "flex") {
+    event.preventDefault();
+    el("victory-close").focus();
+  }
+});
+
+document.addEventListener("focusin", event => {
+  const modal = el("victory-modal");
+  if (modal.style.display === "flex" && !modal.contains(event.target)) {
+    el("victory-close").focus();
+  }
+});
+
+function update() {
+  const m = missions[index];
+  el("path").textContent = "CRÓNICAS / CAPÍTULO " + String(index + 1).padStart(2, "0");
+  el("difficulty").textContent = m.level;
+  el("incident").textContent = m.id + " · " + m.tag;
+  el("incident-target").textContent = m.title;
+  el("incident-stamp-number").textContent = String(index + 1).padStart(3, "0");
+  el("title").textContent = m.title;
+  el("intro").textContent = m.intro;
+  el("context").innerHTML = m.context;
+  el("goal").innerHTML = m.goal;
+  el("turn-count").textContent = turnCounts[index];
+  el("battle-status").textContent = completed.has(index) ? "VICTORIA" : "LISTA PARA ACTUAR";
+
+  if (logs[index].length === 0) {
+    el("battle-log").innerHTML = "";
+    add(m.start);
+  } else {
+    renderLog();
+  }
+  refreshMeta();
+  setFeedback(
+    completed.has(index)
+      ? "✓ Encuentro superado. Puedes volver al mapa."
+      : "Elige una acción: comprueba el estado y encuentra el punto débil.",
+    completed.has(index) ? "green" : "muted"
+  );
+}
+
+el("story-next").onclick = () => {
+  const story = missions[index].story;
+  if (dialogueIndex[index] < story.dialogue.length - 1) {
+    dialogueIndex[index]++;
+    renderStory();
+    return;
+  }
+  storyFinished[index] = true;
+  showTerminal();
+};
+
+el("story-map").onclick = () => showMap(index);
+
+/* ---------- autocompletado y controles ---------- */
+const COMPLETION_WORDS = [
+  "podman ps", "podman ps -a", "podman images", "podman info", "podman --version",
+  "podman logs ", "podman inspect ", "podman port ", "podman start ", "podman stop ",
+  "podman rm -f ", "podman volume ls", "podman network ls", "help", "history"
+];
+const CONTAINER_NAMES = ["frontend", "backend", "api", "db", "worker", "proxy"];
+
+function complete() {
+  const input = el("command");
+  const value = input.value;
+  const m = value.match(/^(podman\s+(?:logs|inspect|port|start|stop|rm(?:\s+-f)?)\s+)(\S*)$/i);
+  if (m) {
+    const matches = CONTAINER_NAMES.filter(n => n.startsWith(m[2]) && n !== m[2]);
+    if (matches.length === 1) { input.value = m[1] + matches[0]; return; }
+    if (matches.length > 1) { add(matches.join("   "), "dim"); return; }
+  }
+  const matches = COMPLETION_WORDS.filter(w => w.startsWith(value) && w !== value);
+  if (matches.length === 1) { input.value = matches[0]; return; }
+  if (matches.length > 1) add(matches.join("   "), "dim");
+}
+
+el("command-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const input = el("command");
+  const value = input.value;
+  input.value = "";
+  execute(value);
+  if (el("victory-modal").style.display !== "flex") input.focus();
+});
+
+el("command").addEventListener("keydown", e => {
+  const input = el("command");
+  if (e.key === "ArrowUp") {
+    if (!history.length) return;
+    e.preventDefault();
+    if (hIdx === -1) { draft = input.value; hIdx = history.length - 1; }
+    else if (hIdx > 0) hIdx--;
+    input.value = history[hIdx];
+  } else if (e.key === "ArrowDown") {
+    if (hIdx === -1) return;
+    e.preventDefault();
+    if (hIdx < history.length - 1) { hIdx++; input.value = history[hIdx]; }
+    else { hIdx = -1; input.value = draft; }
+  } else if (e.key === "Tab") {
+    e.preventDefault();
+    complete();
+  } else if (e.key.toLowerCase() === "l" && e.ctrlKey) {
+    e.preventDefault();
+    logs[index] = [];
+    el("battle-log").innerHTML = "";
+  } else if (e.key.toLowerCase() === "c" && e.ctrlKey) {
+    e.preventDefault();
+    add(PROMPT + " " + input.value + "^C", "prompt");
+    input.value = "";
+    hIdx = -1;
+    draft = "";
+  }
+});
+
+el("hint").onclick = () => {
+  const i = hintIndex[index];
+  if (i >= HINT_COSTS.length || completed.has(index)) return;
+  score -= HINT_COSTS[i];
+  hintIndex[index]++;
+  el("score").textContent = score;
+  setFeedback("Pista " + (i + 1) + "/3: " + missions[index].hints[i], "yellow");
+  renderHintButton();
+};
+
+el("solution-button").onclick = () => {
+  if (!attempted[index]) return;
+  solutionOpen[index] = !solutionOpen[index];
+  renderSolution();
+};
+
+el("clear").onclick = () => {
+  logs[index] = [];
+  el("battle-log").innerHTML = "";
+};
+
+el("next").onclick = () => {
+  showMap(index);
+};
+
+el("intro-start").onclick = () => showMap();
+
+el("victory-close").onclick = () => {
+  el("victory-modal").style.display = "none";
+  showMap(index < missions.length - 1 ? index + 1 : index);
+};
+
+el("battle-log").addEventListener("click", () => el("command").focus());
+
+/* ---------- arranque ---------- */
+showIntro();
+</script>
+</body>
+</html>

@@ -21,7 +21,7 @@ nav:
           - "Tema4/troubleshooting_dns.md"
   - Tema 5:
       - Teoría:
-          - Tema5/apuntes_git.md 
+          - Tema5/apuntes_git.md
         #   - Tema5/index_git.md
         #   - Tema5/cvs.md
         #   - Tema5/introduccion.md
@@ -55,7 +55,7 @@ nav:
         #   - Tema6/dockerfile.md
         #   - Tema6/tips.md
       - Prácticas:
-          - "Tema6/P6.*.md"
+          - "Tema6/podman/Minijuego.md"
   - Tema 7:
       - Teoría:
           - Tema7/cicd.md

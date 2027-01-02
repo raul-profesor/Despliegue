@@ -19,10 +19,58 @@ __pycache__/
 .env.*
 !.env.example
 token_github
+*.pem
+*.key
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
+**/.aws/credentials
+**/.azure/
+**/.config/gcloud/
+**/.kube/config
+**/.docker/config.json
+vault-password-file
+.vault_pass
 
 # --- Cachés de herramientas de build ---
 docs/.pheasant_cache/
 .cache/
+
+# --- Directorios y artefactos de Superpowers ---
+/.superpowers/
+/docs/superpowers/
+
+# --- Terraform ---
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+*.tfvars.json
+!*.tfvars.json.example
+.terraformrc
+terraform.rc
+
+# --- Ansible ---
+*.retry
+
+# --- Artefactos de Python y Node.js ---
+.coverage
+.coverage.*
+htmlcov/
+/build/
+/dist/
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# --- Archivos temporales y logs ---
+*.log
+*.tmp
+*.bak
 
 # --- Sistema operativo y editores ---
 .DS_Store

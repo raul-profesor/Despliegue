@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Podman Ops Lab — Troubleshooting</title>
+<style>
+:root{color-scheme:dark;--bg:#171a18;--panel:#202522;--panel2:#292f2b;--line:#3b433e;--text:#e6e5dd;--muted:#a2a79e;--green:#a9c49d;--cyan:#a8c4bf;--yellow:#dbc18e;--red:#d9958d;--purple:#c2b5ce}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#242a25 0,var(--bg) 300px);color:var(--text);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:18px max(18px,calc((100vw - 1200px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;background:#1a201c}
+.logo{font-size:21px;font-weight:750;letter-spacing:-.7px}.logo b{color:var(--green)}.tag{font-size:10px;color:var(--muted);letter-spacing:.8px}.headright{display:flex;gap:18px;color:var(--muted);font-size:11px;text-align:right}
+main{max-width:1200px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns:265px minmax(0,1fr);gap:17px}
+aside,.mainpanel{background:#202522;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.asidehead,.panelhead{background:#292f2b;padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.asidehead{font-weight:650}.muted{color:var(--muted)}.missions{padding:8px;max-height:calc(100vh - 240px);overflow-y:auto}.mission{width:100%;border:1px solid transparent;background:transparent;color:var(--text);padding:10px;text-align:left;border-radius:6px;cursor:pointer;font:inherit;margin:2px 0}.mission:hover{background:#2c332e}.mission.active{background:#354336;border-color:#66715d}.mission.locked{opacity:.42;cursor:not-allowed}.mission small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.num{float:right;color:var(--muted)}.num.done{color:var(--green)}
+.scorebox{border-top:1px solid var(--line);padding:13px 15px;font-size:11px;color:var(--muted)}.scoreline{display:flex;justify-content:space-between}.bar{height:5px;background:#424a43;border-radius:5px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+.panelhead{font-size:11px;color:var(--muted)}.pill{color:var(--cyan);border:1px solid #52645c;padding:3px 8px;border-radius:20px;font-size:10px}
+.body{padding:19px}.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:1.1px}.body h1{font-size:22px;line-height:1.2;margin:5px 0 8px}.body p{color:#c1c6bd;margin:6px 0 13px}.scenario{padding:12px 14px;background:#29302b;border:1px solid #465148;border-left:3px solid var(--cyan);border-radius:6px;margin:14px 0}.scenario strong{display:block;color:var(--cyan);font-size:10px;letter-spacing:.8px;margin-bottom:4px}.goal{border:1px solid #665b3f;background:#302b20;border-left:3px solid var(--yellow);padding:11px 14px;border-radius:6px;margin:12px 0}.goal strong{display:block;color:var(--yellow);font-size:10px;letter-spacing:.8px}
+.term{background:#101311;border:1px solid #414a43;border-radius:8px;overflow:hidden;box-shadow:0 8px 22px #0003}.termhead{background:#252b27;padding:8px 12px;border-bottom:1px solid #414a43;color:var(--muted);font-size:10px;display:flex;justify-content:space-between}.lights{color:#d9958d;letter-spacing:3px}.terminalout{height:310px;overflow:auto;padding:13px 14px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.line{margin:0 0 5px}.prompt{color:var(--green)}.out{color:#d2d7cf}.ok{color:var(--green)}.err{color:var(--red)}.warn{color:var(--yellow)}.dim{color:#9aa39a}.inputbar{display:flex;gap:9px;align-items:center;padding:10px 12px;border-top:1px solid #303832}.ps{color:var(--green);white-space:nowrap;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}.inputbar input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}.inputbar button,.btn{border:1px solid #526c50;background:#303e30;color:#d4e4cc;padding:8px 12px;border-radius:6px;cursor:pointer;font:inherit;font-size:12px}.btn:hover,.inputbar button:hover{background:#3a4b38}.controls{display:flex;gap:8px;justify-content:space-between;margin-top:11px;flex-wrap:wrap}.btn.secondary{background:#292f2b;color:#d2d7cf;border-color:#485149}.btn:disabled{opacity:.4;cursor:not-allowed}.feedback{min-height:23px;margin-top:9px;font-size:12px;color:var(--muted)}.steps{display:flex;gap:5px;margin:13px 0}.step{height:4px;flex:1;background:#424a43;border-radius:5px}.step.done{background:var(--green)}.solution-area{margin-top:12px;padding:12px 14px;background:#222823;border:1px solid #475447;border-left:3px solid var(--green);border-radius:7px}.solution-area[hidden],.solution-text[hidden]{display:none}.solution-text{margin-top:9px;padding:10px 12px;background:#171c18;border-radius:5px;color:#d4ddd1;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}.bottom{max-width:1200px;margin:0 auto;padding:0 18px 22px;color:#9aa096;font-size:11px;display:flex;justify-content:space-between;gap:10px}
+.modalback{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.modal{max-width:500px;width:100%;background:#292f2b;border:1px solid #596259;border-radius:9px;padding:20px;box-shadow:0 16px 48px #0007}.modal h2{margin:0 0 8px;font-size:19px}.modal p{color:#d0d2ca}.modal button{margin-top:8px}
+@media(max-width:780px){main{grid-template-columns:1fr;margin-top:12px}.missions{display:grid;grid-template-columns:1fr 1fr;max-height:300px;overflow-y:auto}.mission{font-size:11px}.body{padding:14px}.terminalout{height:280px}.headright{display:none}.bottom{display:block}}
+</style></head>
+<body>
+<header><div><div class="logo"><b>podman</b> / ops-lab</div><div class="tag">PRÁCTICAS DE CONTENEDORES · ENTORNO SIMULADO</div></div><div class="headright"><span>AULA: LAB-DAW-02</span><span>USUARIO: alumno</span><span>● SIMULACIÓN</span></div></header>
+<main>
+<aside><div class="asidehead">Incidencias <span id="missioncount" class="muted">0/17</span></div><div class="missions" id="missions"></div><div class="scorebox"><div class="scoreline"><span>PUNTOS</span><b id="score">0</b></div><div class="bar"><i id="progress"></i></div><div style="margin-top:9px" id="scorehint">Cada caso resuelto suma 100 puntos. Las pistas descuentan puntos.</div></div></aside>
+<section class="mainpanel"><div class="panelhead"><span id="path">INCIDENTES / 01</span><span id="difficulty" class="pill">BÁSICO</span></div><div class="body">
+<div class="eyebrow" id="incident">INC-001 · DESPLIEGUE</div><h1 id="title"></h1><p id="intro"></p>
+<div class="scenario"><strong>NOTA DEL TURNO</strong><span id="context"></span></div>
+<div class="goal"><strong>QUÉ HAY QUE DEJAR RESUELTO</strong><span id="goal"></span></div>
+<div class="steps" id="steps"></div>
+<div class="term"><div class="termhead"><span><span class="lights">● ● ●</span> terminal — node-app-01</span><span>bash · 120×32</span></div><div class="terminalout" id="output" aria-live="polite"></div><form class="inputbar" id="form"><span class="ps">alumno@node-app-01:~$</span><input id="cmd" autocomplete="off" spellcheck="false" placeholder="Introduce un comando Podman…" aria-label="Comando Podman"><button>Ejecutar</button></form></div>
+<div class="controls"><div><button class="btn secondary" id="hint">Pedir pista (−15 pts)</button><button class="btn secondary" id="clear">Limpiar terminal</button></div><button class="btn" id="next" disabled>Siguiente incidencia →</button></div><div class="feedback" id="feedback" role="status" aria-live="polite">Revisa la nota del turno y empieza por una comprobación.</div>
+<div class="solution-area" id="solution-area" hidden><button class="btn secondary" id="solution-button" type="button" aria-expanded="false" aria-controls="solution-text">Ver solución</button><div class="solution-text" id="solution-text" hidden></div></div>
+</div></section>
+</main><div class="bottom"><span>Podman Ops Lab · Simulador didáctico, no ejecuta comandos en el sistema anfitrión.</span><span>Los datos de progreso se mantienen solo durante esta sesión.</span></div>
+<div class="modalback" id="modal"><div class="modal"><h2 id="modaltitle">Incidencia resuelta</h2><p id="modaltext"></p><button class="btn" id="modalclose">Continuar</button></div></div>
+
+<script>
+/* =====================================================================
+   Podman Ops Lab · motor de terminal simulado
+   ===================================================================== */
+const el = id => document.getElementById(id);
+const PROMPT = "alumno@node-app-01:~$";
+
+/* ---------- normalización y helpers de matching ---------- */
+const norm = s => s.trim().replace(/\s+/g, " ").replace(/["'`]/g, "").toLowerCase();
+const is = (cmd, ...alts) => alts.some(a => norm(a) === norm(cmd));
+const hasAll = (cmd, parts) => { const c = norm(cmd); return parts.every(p => c.includes(norm(p))); };
+
+/* ---------- misiones ---------- */
+const missions = [
+  {
+    id: "INC-001", tag: "DESPLIEGUE", level: "BÁSICO",
+    title: "El contenedor se quedó parado",
+    intro: "Después de una ventana de mantenimiento, el monitor marca frontend como caído.",
+    context: "El contenedor <b>frontend</b> existe, pero está detenido. No hay indicios de un conflicto de puertos.",
+    goal: "Comprueba su estado y sus logs; después vuelve a arrancar <b>frontend</b>.",
+    hints: [
+      "Mira también los contenedores detenidos: el listado por defecto solo enseña los que están en marcha.",
+      "Los logs se conservan aunque el contenedor haya terminado. Compruébalos antes de actuar.",
+      "El estado es Exited (0) y los logs no muestran un error: usa podman start frontend."
+    ],
+    solution: "1. podman ps -a\n2. podman logs frontend\n3. podman start frontend\n\nEl contenedor se detuvo durante el mantenimiento; no hay conflicto de puertos.",
+    start: "Monitor de servicio: frontend — DOWN\n\nNota de mantenimiento: el contenedor se detuvo durante la ventana programada.\n\nComprueba el estado antes de arrancarlo.",
+    steps: ["Inspeccionar contenedores", "Consultar logs", "Arrancar frontend"],
+    run(cmd, s) {
+      if (is(cmd, "podman ps -a", "podman ps --all", "podman container ls -a")) {
+        s.a = true;
+        return [
+          "CONTAINER ID  IMAGE                    COMMAND      STATUS                       NAMES",
+          "c91d3a7f      docker.io/library/nginx  nginx -g …   Exited (0) 2 minutes ago     frontend",
+          "a84d2f10      docker.io/library/nginx  nginx -g …   Up 12 minutes                proxy"
+        ];
+      }
+      if (is(cmd, "podman logs frontend")) {
+        s.b = true;
+        return [
+          "/docker-entrypoint.sh: Configuration complete, ready to start",
+          "nginx/1.29.1",
+          "Container stopped during scheduled maintenance"
+        ];
+      }
+      if (is(cmd, "podman start frontend")) {
+        if (!s.a || !s.b) return { error: "Antes de arrancarlo, investiga el estado y los logs para identificar el fallo." };
+        s.c = true;
+        return { ok: ["frontend", "Contenedor iniciado correctamente."] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-002", tag: "REDES", level: "BÁSICO",
+    title: "La API es invisible",
+    intro: "La aplicación web carga, pero las peticiones a la API fallan desde el navegador del usuario.",
+    context: "El contenedor <b>api</b> está en ejecución. El servicio escucha en el puerto 3000 dentro del contenedor, pero no se ha publicado ningún puerto en el host.",
+    goal: "Comprueba la configuración de puertos y recrea el contenedor <b>api</b> publicando el puerto <b>8081:3000</b>.",
+    hints: [
+      "Comprueba qué puertos tiene publicados api.",
+      "Los puertos se configuran al crear el contenedor: elimina el anterior y créalo de nuevo.",
+      "Usa podman run -d --name api -p 8081:3000 node-api."
+    ],
+    solution: "1. podman port api\n2. podman rm -f api\n3. podman run -d --name api -p 8081:3000 node-api\n\n-p recibe primero el puerto del host y después el del contenedor.",
+    start: "Alerta: HTTP 502 desde el proxy.\n\nContenedor api: running\nServicio interno: TCP/3000\nHost: node-app-01",
+    steps: ["Comprobar puertos", "Eliminar contenedor", "Crear con publicación"],
+    run(cmd, s) {
+      if (is(cmd, "podman port api")) {
+        s.a = true;
+        return ["(sin puertos publicados)"];
+      }
+      if (is(cmd, "podman rm -f api", "podman rm api -f", "podman rm --force api")) {
+        if (!s.a) return { error: "Comprueba primero la publicación actual del puerto." };
+        s.b = true;
+        return ["api"];
+      }
+      if (hasAll(cmd, ["podman run", "--name api", "node-api"]) &&
+          (hasAll(cmd, ["-p 8081:3000"]) || hasAll(cmd, ["--publish 8081:3000"]))) {
+        if (!s.b) return { error: "El contenedor anterior sigue existiendo. Elimínalo antes de recrearlo." };
+        s.c = true;
+        return { ok: ["Trying to pull node-api:latest...", "Container started: api", "0.0.0.0:8081 -> 3000/tcp"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-003", tag: "ALMACENAMIENTO", level: "INTERMEDIO",
+    title: "Los datos desaparecen",
+    intro: "Tras recrear el contenedor de la base de datos, la aplicación ha perdido los datos de prueba que se habían introducido.",
+    context: "La base de datos usa el directorio <b>/var/lib/postgresql/data</b>. No existe un volumen persistente asociado.",
+    goal: "Crea el volumen <b>pgdata</b> y recrea el contenedor <b>db</b> montándolo en la ruta de datos.",
+    hints: [
+      "Comprueba los volúmenes existentes con podman volume ls.",
+      "Crea pgdata antes de recrear la base de datos.",
+      "Monta pgdata con -v pgdata:/var/lib/postgresql/data al ejecutar postgres:16."
+    ],
+    solution: "1. podman volume ls\n2. podman volume create pgdata\n3. podman rm -f db\n4. podman run -d --name db -v pgdata:/var/lib/postgresql/data postgres:16\n\nEl volumen persiste fuera del ciclo de vida del contenedor.",
+    start: "Incidencia DB-14 abierta.\n\ndb: running (postgres:16)\nMounts: (ninguno)\n\nAdvertencia: almacenamiento efímero detectado.",
+    steps: ["Listar volúmenes", "Crear volumen", "Recrear con montaje"],
+    run(cmd, s) {
+      if (is(cmd, "podman volume ls", "podman volume list")) {
+        s.a = true;
+        return ["DRIVER      VOLUME NAME", "local       (ninguno)"];
+      }
+      if (is(cmd, "podman volume create pgdata")) {
+        if (!s.a) return { error: "Lista primero los volúmenes disponibles." };
+        s.b = true;
+        return { ok: ["pgdata"] };
+      }
+      if (is(cmd, "podman rm -f db", "podman rm db -f", "podman rm --force db")) {
+        if (!s.b) return { error: "Crea primero el volumen pgdata." };
+        s.c = true;
+        return ["db"];
+      }
+      if (hasAll(cmd, ["podman run", "--name db", "postgres:16"]) &&
+          hasAll(cmd, ["-v pgdata:/var/lib/postgresql/data"])) {
+        if (!s.c) return { error: "El contenedor anterior db todavía existe. Elimínalo primero." };
+        s.d = true;
+        return { ok: ["Container started: db", "Volume pgdata mounted at /var/lib/postgresql/data"] };
+      }
+      return null;
+    },
+    done: s => s.d
+  },
+  {
+    id: "INC-004", tag: "CONFIGURACIÓN", level: "INTERMEDIO",
+    title: "Una variable mal configurada",
+    intro: "El contenedor de la aplicación arranca, pero termina inmediatamente. El equipo sospecha que la configuración del entorno es incorrecta.",
+    context: "Los logs indican que falta la variable <b>DATABASE_URL</b>. La aplicación necesita conectarse a <b>postgresql://db:5432/app</b>.",
+    goal: "Recrea <b>backend</b> con la variable de entorno DATABASE_URL correcta.",
+    hints: [
+      "Lee los logs del contenedor backend.",
+      "Falta una variable de entorno; elimina el contenedor anterior y define la variable al crear el nuevo.",
+      "Usa -e DATABASE_URL=postgresql://db:5432/app con registry.local/backend:v2."
+    ],
+    solution: "1. podman logs backend\n2. podman rm -f backend\n3. podman run -d --name backend -e DATABASE_URL=postgresql://db:5432/app registry.local/backend:v2",
+    start: "Monitor: backend — restarting\n\nImagen: registry.local/backend:v2\nEstado: Exited (1)",
+    steps: ["Consultar logs", "Eliminar contenedor", "Configurar variable"],
+    run(cmd, s) {
+      if (is(cmd, "podman logs backend")) {
+        s.a = true;
+        return [
+          "Starting application...",
+          "ERROR: required environment variable DATABASE_URL is not set",
+          "Application startup aborted"
+        ];
+      }
+      if (is(cmd, "podman rm -f backend", "podman rm backend -f", "podman rm --force backend")) {
+        if (!s.a) return { error: "Consulta los logs para confirmar la causa del fallo." };
+        s.b = true;
+        return ["backend"];
+      }
+      if (hasAll(cmd, ["podman run", "--name backend", "registry.local/backend:v2"]) &&
+          (hasAll(cmd, ["-e DATABASE_URL=postgresql://db:5432/app"]) ||
+           hasAll(cmd, ["--env DATABASE_URL=postgresql://db:5432/app"]))) {
+        if (!s.b) return { error: "Elimina primero el contenedor que tiene la configuración antigua." };
+        s.c = true;
+        return { ok: ["Container started: backend", "Environment: DATABASE_URL=postgresql://db:5432/app"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-005", tag: "DIAGNÓSTICO", level: "INTERMEDIO",
+    title: "La imagen no está disponible",
+    intro: "El pipeline de despliegue falla al intentar crear un contenedor. El registro privado ha publicado una nueva versión.",
+    context: "La imagen <b>registry.local/equipo/web:v3</b> requiere autenticación. Dispones de credenciales de laboratorio: usuario <b>alumno</b> y contraseña <b>lab2027</b>.",
+    goal: "Inicia sesión en el registro privado y descarga la imagen indicada.",
+    hints: [
+      "El error unauthorized indica que el registro requiere autenticación.",
+      "Inicia sesión en registry.local antes de volver a descargar.",
+      "Ejecuta podman login registry.local -u alumno y luego podman pull registry.local/equipo/web:v3."
+    ],
+    solution: "1. podman login registry.local -u alumno\n2. podman pull registry.local/equipo/web:v3\n\nLa contraseña se introduce en el prompt del login.",
+    start: "Pipeline #284 — FAILED\n\nError: unauthorized: authentication required\nRegistry: registry.local",
+    steps: ["Autenticarse", "Descargar imagen"],
+    run(cmd, s) {
+      if (is(cmd, "podman login registry.local -u alumno", "podman login -u alumno registry.local")) {
+        s.a = true;
+        return { ok: ["Password: ********", "Login Succeeded!"] };
+      }
+      if (is(cmd, "podman pull registry.local/equipo/web:v3")) {
+        if (!s.a) return { error: "El registro ha rechazado la descarga. Autentícate primero." };
+        s.b = true;
+        return { ok: [
+          "Trying to pull registry.local/equipo/web:v3...",
+          "Getting image source signatures",
+          "Copying blob 1/3",
+          "Copying blob 2/3",
+          "Copying blob 3/3",
+          "Storing signatures",
+          "v3: image pulled successfully"
+        ] };
+      }
+      return null;
+    },
+    done: s => s.b
+  },
+  {
+    id: "INC-006", tag: "REDES", level: "AVANZADO",
+    title: "Dos contenedores que no se encuentran",
+    intro: "El frontend y el backend están activos, pero el frontend no puede resolver el nombre del servicio backend.",
+    context: "Ambos contenedores están conectados a la red por defecto. Necesitas una red definida por el usuario para habilitar la resolución DNS entre ellos.",
+    goal: "Crea la red <b>app-net</b> y conecta a ella los contenedores <b>frontend</b> y <b>backend</b>.",
+    hints: [
+      "Comprueba si existe una red definida por el usuario para la aplicación.",
+      "Crea app-net y conecta a ella ambos contenedores existentes.",
+      "Usa podman network create app-net y después podman network connect app-net frontend y backend."
+    ],
+    solution: "1. podman network create app-net\n2. podman network connect app-net frontend\n3. podman network connect app-net backend\n\nLos contenedores de una red definida por el usuario pueden localizarse por nombre.",
+    start: "Health check:\nfrontend: running\nbackend: running\n\nfrontend → backend: getaddrinfo ENOTFOUND backend",
+    steps: ["Crear red", "Conectar frontend", "Conectar backend"],
+    run(cmd, s) {
+      if (is(cmd, "podman network create app-net")) {
+        s.a = true;
+        return { ok: ["app-net"] };
+      }
+      if (is(cmd, "podman network connect app-net frontend")) {
+        if (!s.a) return { error: "La red app-net no existe. Créala primero." };
+        s.b = true;
+        return [""];
+      }
+      if (is(cmd, "podman network connect app-net backend")) {
+        if (!s.b) return { error: "Conecta primero frontend a app-net." };
+        s.c = true;
+        return [""];
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-007", tag: "AUTOMATIZACIÓN", level: "AVANZADO",
+    title: "El servicio se detiene al cerrar sesión",
+    intro: "El servicio worker deja de ejecutarse cuando su propietario cierra sesión en el servidor.",
+    context: "worker es un Quadlet de usuario correctamente instalado. El valor Linger del usuario es no.",
+    goal: "Comprueba el estado de Linger y actívalo para que systemd --user permanezca activo tras el cierre de sesión.",
+    hints: [
+      "Comprueba el valor Linger del usuario actual.",
+      "Los Quadlets rootless son servicios de usuario; el gestor de usuario se detiene al cerrar sesión si no hay linger.",
+      "Usa sudo loginctl enable-linger $USER y verifica que el valor pase a yes."
+    ],
+    solution: "1. loginctl show-user $USER -p Linger\n2. sudo loginctl enable-linger $USER\n3. loginctl show-user $USER -p Linger\n\nEl Quadlet debe estar habilitado para default.target.",
+    start: "Aviso del servicio: worker dejó de ejecutarse al cerrar sesión.\n\nQuadlet: ~/.config/containers/systemd/worker.container\nInstall: WantedBy=default.target\nLinger: no",
+    steps: ["Comprobar Linger", "Activar permanencia", "Verificar el cambio"],
+    run(cmd, s) {
+      if (is(cmd, "loginctl show-user $user -p linger") && !s.b) {
+        s.a = true;
+        return ["Linger=no"];
+      }
+      if (is(cmd, "sudo loginctl enable-linger $user")) {
+        if (!s.a) return { error: "Comprueba primero el valor actual de Linger." };
+        s.b = true;
+        return { ok: ["Linger enabled for alumno"] };
+      }
+      if (is(cmd, "loginctl show-user $user -p linger") && s.b) {
+        s.c = true;
+        return ["Linger=yes"];
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-008", tag: "INSTALACIÓN", level: "BÁSICO",
+    title: "Los contenedores no aparecen",
+    intro: "Una comprobación ejecutada con sudo ve un almacén distinto al del usuario alumno.",
+    context: "El informe obtenido con sudo muestra rootless: false. El trabajo diario del laboratorio debe realizarse como usuario normal.",
+    goal: "Confirma el modo rootless sin sudo y crea el servicio desde el almacén del usuario.",
+    hints: [
+      "Consulta el valor rootless que muestra podman info.",
+      "Compara podman info con sudo y sin sudo: Podman mantiene almacenes distintos.",
+      "Repite podman info sin sudo y lanza el contenedor también sin sudo."
+    ],
+    solution: "1. sudo podman info --format 'rootless={{.Host.Security.Rootless}}'\n2. podman info --format 'rootless={{.Host.Security.Rootless}}'\n3. podman run -d --name web -p 8080:80 docker.io/library/nginx:alpine\n\nEl modo recomendado en los apuntes es rootless, usando el usuario normal.",
+    start: "Informe de la tarea programada:\n\nsudo podman info → rootless: false\npodman ps (como alumno) → no muestra el contenedor\n\nComprueba qué almacén debes usar en el laboratorio.",
+    steps: ["Comparar modo rootless", "Verificar como usuario", "Crear sin sudo"],
+    run(cmd, s) {
+      if (is(cmd, "sudo podman info --format rootless={{.host.security.rootless}}")) {
+        s.a = true;
+        return ["rootless=false", "graphRoot=/var/lib/containers/storage"];
+      }
+      if (is(cmd, "podman info --format rootless={{.host.security.rootless}}")) {
+        if (!s.a) return { error: "Compara primero el resultado de la comprobación ejecutada con sudo." };
+        s.b = true;
+        return ["rootless=true", "graphRoot=/home/alumno/.local/share/containers/storage"];
+      }
+      if (hasAll(cmd, ["podman run", "-d", "--name web", "-p 8080:80", "docker.io/library/nginx:alpine"])) {
+        if (!s.b) return { error: "Comprueba primero el modo rootless como usuario normal." };
+        s.c = true;
+        return { ok: ["Container started: web", "0.0.0.0:8080 -> 80/tcp"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-009", tag: "INSTALACIÓN", level: "INTERMEDIO",
+    title: "No hay rangos subordinados",
+    intro: "El arranque rootless falla porque Podman no encuentra rangos UID/GID suficientes para alumno.",
+    context: "Las comprobaciones de /etc/subuid y /etc/subgid no devuelven una línea para el usuario.",
+    goal: "Comprueba ambos ficheros, asigna un rango no solapado, vuelve a iniciar sesión y ejecuta la migración del almacén.",
+    hints: [
+      "Busca el usuario actual en /etc/subuid y /etc/subgid.",
+      "El temario muestra usermod para asignar rangos subordinados; hay que volver a iniciar sesión.",
+      "Tras asignar el rango y reabrir sesión, ejecuta podman system migrate."
+    ],
+    solution: "1. grep \"^$USER:\" /etc/subuid /etc/subgid\n2. sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 $USER\n\nCierra la sesión y vuelve a entrar.\n3. podman system migrate\n\nAntes de asignar el rango, comprueba que no se solapa con los de otros usuarios.",
+    start: "Error al crear el contenedor:\n\ninsufficient subuid ranges for user \"alumno\"\n\nComprueba la configuración de rangos del usuario.",
+    steps: ["Comprobar rangos", "Asignar UID/GID", "Releer configuración"],
+    run(cmd, s) {
+      if (is(cmd, "grep \"^$user:\" /etc/subuid /etc/subgid", "grep ^$user: /etc/subuid /etc/subgid")) {
+        s.a = true;
+        return ["(sin resultados para alumno)"];
+      }
+      if (hasAll(cmd, ["sudo usermod", "--add-subuids 100000-165535", "--add-subgids 100000-165535", "$user"])) {
+        if (!s.a) return { error: "Comprueba primero los ficheros de rangos." };
+        s.b = true;
+        return { ok: ["Rango asignado a alumno.", "Cierra la sesión y vuelve a entrar antes de continuar."] };
+      }
+      if (is(cmd, "podman system migrate")) {
+        if (!s.b) return { error: "Asigna primero los rangos y vuelve a iniciar sesión." };
+        s.c = true;
+        return { ok: ["Reinitializing containers storage", "Migration completed"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-010", tag: "INSTALACIÓN", level: "INTERMEDIO",
+    title: "Falta newuidmap",
+    intro: "Podman rootless no puede crear el mapeo de usuarios necesario para arrancar un contenedor.",
+    context: "El error exacto es: newuidmap: executable file not found in $PATH. El laboratorio usa Debian.",
+    goal: "Instala el paquete requerido y vuelve a probar un contenedor efímero.",
+    hints: [
+      "El mensaje indica que falta un ejecutable del sistema.",
+      "En Debian y Ubuntu, el paquete de estas herramientas se llama uidmap.",
+      "Instala uidmap con apt y repite la prueba con Alpine."
+    ],
+    solution: "1. sudo apt install -y uidmap\n2. podman run --rm docker.io/library/alpine:latest echo \"Todo funciona\"",
+    start: "Error:\n\ncommand required for rootless mode with multiple IDs: exec: \"newuidmap\": executable file not found in $PATH",
+    steps: ["Instalar uidmap", "Probar Podman"],
+    run(cmd, s) {
+      if (is(cmd, "sudo apt install -y uidmap")) {
+        s.a = true;
+        return { ok: ["Reading package lists...", "uidmap instalado correctamente"] };
+      }
+      if (hasAll(cmd, ["podman run", "--rm", "docker.io/library/alpine:latest", "echo", "todo funciona"])) {
+        if (!s.a) return { error: "Instala primero uidmap." };
+        s.b = true;
+        return { ok: ["Todo funciona"] };
+      }
+      return null;
+    },
+    done: s => s.b
+  },
+  {
+    id: "INC-011", tag: "IMÁGENES", level: "BÁSICO",
+    title: "Podman no resuelve nginx",
+    intro: "La descarga de una imagen falla antes de crear el contenedor.",
+    context: "El error dice que el nombre corto nginx no se resolvió y no hay registros de búsqueda configurados.",
+    goal: "Descarga nginx usando el nombre completo del registro y del repositorio.",
+    hints: [
+      "El error habla de una referencia de imagen ambigua.",
+      "Incluye el registro y el espacio de nombres en el nombre de la imagen.",
+      "Prueba podman pull docker.io/library/nginx:alpine."
+    ],
+    solution: "1. podman pull nginx   # reproduce el error de nombre corto\n2. podman pull docker.io/library/nginx:alpine\n\nEl nombre completo evita depender de registros de búsqueda implícitos.",
+    start: "Pipeline de imágenes — FAILED\n\nError: short-name \"nginx\" did not resolve to an alias and no unqualified-search registries are defined",
+    steps: ["Diagnosticar referencia", "Descargar imagen completa"],
+    run(cmd, s) {
+      if (is(cmd, "podman pull nginx")) {
+        return { error: "short-name \"nginx\" did not resolve to an alias and no unqualified-search registries are defined" };
+      }
+      if (is(cmd, "podman pull docker.io/library/nginx:alpine")) {
+        s.a = true;
+        s.b = true;
+        return { ok: ["Trying to pull docker.io/library/nginx:alpine...", "Storing signatures", "Image pulled successfully"] };
+      }
+      return null;
+    },
+    done: s => s.b
+  },
+  {
+    id: "INC-012", tag: "REDES", level: "BÁSICO",
+    title: "El puerto 80 da error de permisos",
+    intro: "Un usuario rootless intenta publicar un servicio web en el puerto 80 del host.",
+    context: "El proceso escucha en el puerto 80 del contenedor, pero Linux reserva los puertos del host inferiores a 1024.",
+    goal: "Publica el puerto 80 del contenedor en un puerto alto del host.",
+    hints: [
+      "El permiso se refiere al puerto del host.",
+      "Mantén el puerto interno 80, pero elige un puerto del host superior a 1023.",
+      "Cambia -p 80:80 por -p 8080:80."
+    ],
+    solution: "1. podman run -d --name web -p 80:80 docker.io/library/nginx:alpine   # falla en rootless\n2. podman run -d --name web -p 8080:80 docker.io/library/nginx:alpine\n\nEn -p HOST:CONTENEDOR, el host va primero.",
+    start: "Error al publicar el puerto:\n\npermission denied: ports below 1024 require privileges\n\nNo se debe resolver este caso ejecutando Podman con sudo.",
+    steps: ["Elegir puerto alto", "Arrancar con publicación"],
+    run(cmd, s) {
+      if (hasAll(cmd, ["podman run", "-p 80:80", "docker.io/library/nginx:alpine"])) {
+        return { error: "permission denied: ports below 1024 require privileges" };
+      }
+      if (hasAll(cmd, ["podman run", "-d", "--name web", "-p 8080:80", "docker.io/library/nginx:alpine"])) {
+        s.a = true;
+        s.b = true;
+        return { ok: ["Container started: web", "0.0.0.0:8080 -> 80/tcp"] };
+      }
+      return null;
+    },
+    done: s => s.b
+  },
+  {
+    id: "INC-013", tag: "ALMACENAMIENTO", level: "INTERMEDIO",
+    title: "SELinux bloquea el montaje",
+    intro: "En Fedora, Nginx no puede leer los ficheros de la carpeta montada desde el host.",
+    context: "getenforce devuelve Enforcing. El bind mount de web se creó sin etiqueta SELinux.",
+    goal: "Recrea web con una etiqueta privada para ese bind mount.",
+    hints: [
+      "Comprueba el estado de SELinux con getenforce.",
+      "Para un bind mount usado por un solo contenedor, el temario indica el sufijo privado.",
+      "Añade :Z al montaje /home/alumno/site:/usr/share/nginx/html."
+    ],
+    solution: "1. getenforce\n2. podman rm -f web\n3. podman run -d --name web -p 8080:80 -v /home/alumno/site:/usr/share/nginx/html:Z docker.io/library/nginx:alpine\n\n:Z es privado; :z es compartido entre varios contenedores.",
+    start: "Alerta de la aplicación:\n\nweb: permission denied al acceder al contenido del sitio\nSistema: Fedora\nBind mount: /home/alumno/site:/usr/share/nginx/html",
+    steps: ["Comprobar SELinux", "Eliminar contenedor anterior", "Recrear con :Z"],
+    run(cmd, s) {
+      if (is(cmd, "getenforce")) {
+        s.a = true;
+        return ["Enforcing"];
+      }
+      if (is(cmd, "podman rm -f web")) {
+        if (!s.a) return { error: "Comprueba primero el estado de SELinux." };
+        s.b = true;
+        return ["web"];
+      }
+      if (hasAll(cmd, ["podman run", "-d", "--name web", "-p 8080:80", "-v /home/alumno/site:/usr/share/nginx/html:Z", "docker.io/library/nginx:alpine"])) {
+        if (!s.b) return { error: "Elimina primero el contenedor con el montaje anterior." };
+        s.c = true;
+        return { ok: ["Container started: web", "SELinux label applied to bind mount"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-014", tag: "ALMACENAMIENTO", level: "INTERMEDIO",
+    title: "El bind mount tiene permisos inesperados",
+    intro: "Los ficheros que crea una aplicación dentro de un bind mount no conservan el UID del usuario del host.",
+    context: "El contenedor se ejecuta rootless y monta /home/alumno/labs/app en /app. El proyecto necesita conservar el UID del usuario.",
+    goal: "Recrea app con el mapeo de usuario keep-id.",
+    hints: [
+      "El bind mount usa los permisos y propietarios del host.",
+      "Hay una opción de Podman para mapear el UID del usuario al del contenedor.",
+      "Añade --userns=keep-id al comando podman run."
+    ],
+    solution: "1. podman rm -f app\n2. podman run -d --name app --userns=keep-id -v /home/alumno/labs/app:/app localhost/mi-app:1.0\n\nkeep-id conserva el UID del usuario al usar el bind mount rootless.",
+    start: "Parte de la aplicación:\n\nBind mount: /home/alumno/labs/app:/app\nSíntoma: el propietario de los ficheros creados dentro no coincide con el UID esperado en el host.",
+    steps: ["Eliminar contenedor anterior", "Recrear con keep-id"],
+    run(cmd, s) {
+      if (is(cmd, "podman rm -f app")) {
+        s.a = true;
+        return ["app"];
+      }
+      if (hasAll(cmd, ["podman run", "-d", "--name app", "--userns=keep-id", "-v /home/alumno/labs/app:/app", "localhost/mi-app:1.0"])) {
+        if (!s.a) return { error: "Elimina primero app para cambiar su configuración de montaje." };
+        s.b = true;
+        return { ok: ["Container started: app", "User namespace: keep-id"] };
+      }
+      return null;
+    },
+    done: s => s.b
+  },
+  {
+    id: "INC-015", tag: "COMPOSE", level: "INTERMEDIO",
+    title: "podman compose no encuentra proveedor",
+    intro: "El equipo intenta levantar la aplicación con podman compose, pero el proveedor no está instalado.",
+    context: "El error de la terminal es no such file or directory. El laboratorio usa el proveedor Python podman-compose.",
+    goal: "Instala el proveedor y levanta los servicios Compose.",
+    hints: [
+      "podman compose es un envoltorio que delega en una herramienta externa.",
+      "Los apuntes muestran pipx para instalar el proveedor Python.",
+      "Ejecuta pipx install podman-compose y después podman compose up -d."
+    ],
+    solution: "1. pipx install podman-compose\n2. podman-compose --version\n3. podman compose up -d\n\npodman compose delega las operaciones en un proveedor externo.",
+    start: "Desde ~/labs/tienda:\n\n$ podman compose up -d\nError: no such file or directory: compose provider not found",
+    steps: ["Instalar proveedor", "Verificar proveedor", "Levantar aplicación"],
+    run(cmd, s) {
+      if (is(cmd, "pipx install podman-compose")) {
+        s.a = true;
+        return { ok: ["Installing podman-compose...", "Successfully installed podman-compose"] };
+      }
+      if (is(cmd, "podman-compose --version")) {
+        if (!s.a) return { error: "Instala primero el proveedor podman-compose." };
+        s.b = true;
+        return ["podman-compose version 1.x"];
+      }
+      if (is(cmd, "podman compose up -d")) {
+        if (!s.a) return { error: "no such file or directory: compose provider not found" };
+        if (!s.b) return { error: "Verifica primero que el proveedor esté instalado." };
+        s.c = true;
+        return { ok: ["Creating network tienda_back", "Creating tienda_db_1 ... done", "Creating tienda_api_1 ... done"] };
+      }
+      return null;
+    },
+    done: s => s.c
+  },
+  {
+    id: "INC-016", tag: "COMPOSE", level: "AVANZADO",
+    title: "La herramienta no conecta con la API",
+    intro: "Una herramienta compatible con la API de Docker no puede conectarse a Podman.",
+    context: "El socket rootless podman.socket está inactivo. La herramienta espera la ruta indicada por DOCKER_HOST.",
+    goal: "Activa el socket de usuario, configura DOCKER_HOST y comprueba el endpoint _ping.",
+    hints: [
+      "Comprueba el estado de podman.socket con systemctl --user.",
+      "Activa el socket con systemctl --user enable --now podman.socket.",
+      "Exporta DOCKER_HOST=unix://${XDG_RUNTIME_DIR}/podman/podman.sock y usa curl con --unix-socket para probar /_ping."
+    ],
+    solution: "1. systemctl --user is-active podman.socket\n2. systemctl --user enable --now podman.socket\n3. export DOCKER_HOST=unix://${XDG_RUNTIME_DIR}/podman/podman.sock\n4. curl -s --unix-socket \"$XDG_RUNTIME_DIR/podman/podman.sock\" http://d/_ping\n\nLa respuesta esperada es OK.",
+    start: "Herramienta externa:\n\nfailed to connect to the docker API\nSocket rootless esperado: $XDG_RUNTIME_DIR/podman/podman.sock",
+    steps: ["Comprobar socket", "Activarlo", "Configurar DOCKER_HOST", "Probar API"],
+    run(cmd, s) {
+      if (is(cmd, "systemctl --user is-active podman.socket")) {
+        s.a = true;
+        return ["inactive"];
+      }
+      if (is(cmd, "systemctl --user enable --now podman.socket")) {
+        if (!s.a) return { error: "Comprueba primero el estado actual del socket." };
+        s.b = true;
+        return { ok: ["Created symlink .../podman.socket", "Socket activated"] };
+      }
+      if (is(cmd, "export DOCKER_HOST=unix://${xdg_runtime_dir}/podman/podman.sock")) {
+        if (!s.b) return { error: "Activa primero podman.socket." };
+        s.c = true;
+        return ["DOCKER_HOST=unix://${XDG_RUNTIME_DIR}/podman/podman.sock"];
+      }
+      if (hasAll(cmd, ["curl", "-s", "--unix-socket", "$xdg_runtime_dir/podman/podman.sock", "http://d/_ping"])) {
+        if (!s.c) return { error: "Configura primero DOCKER_HOST." };
+        s.d = true;
+        return { ok: ["OK"] };
+      }
+      return null;
+    },
+    done: s => s.d
+  },
+  {
+    id: "INC-017", tag: "QUADLETS", level: "AVANZADO",
+    title: "El Quadlet no refleja el cambio",
+    intro: "Se ha corregido web.container, pero systemd sigue usando la definición anterior o no encuentra web.service.",
+    context: "El fichero ya está en ~/.config/containers/systemd/web.container. Falta recargar la configuración del gestor de usuario.",
+    goal: "Recarga systemd, comprueba que el Quadlet está cargado y arranca web.",
+    hints: [
+      "Lista los Quadlets cargados con podman quadlet list.",
+      "Después de editar un Quadlet, systemd necesita que releas la configuración.",
+      "Ejecuta systemctl --user daemon-reload, revisa la lista y arranca web."
+    ],
+    solution: "1. systemctl --user daemon-reload\n2. podman quadlet list\n3. systemctl --user start web\n4. systemctl --user status web\n\nEl generador de Quadlets crea web.service a partir de web.container.",
+    start: "Error de systemd:\n\nFailed to start web.service: Unit not found\n\nEl fichero web.container ya se corrigió. Comprueba qué ha cargado el generador.",
+    steps: ["Recargar systemd", "Comprobar Quadlet", "Arrancar servicio", "Verificar estado"],
+    run(cmd, s) {
+      if (is(cmd, "systemctl --user daemon-reload")) {
+        s.a = true;
+        return { ok: ["Reloading user systemd configuration"] };
+      }
+      if (is(cmd, "podman quadlet list")) {
+        if (!s.a) return { error: "Recarga primero la configuración de systemd --user." };
+        s.b = true;
+        return ["NAME           STATE   GENERATED FILENAME", "web.container  loaded  /run/user/1000/systemd/generator/web.service"];
+      }
+      if (is(cmd, "systemctl --user start web")) {
+        if (!s.b) return { error: "Comprueba primero que el generador ha cargado web.container." };
+        s.c = true;
+        return { ok: ["Started web.service"] };
+      }
+      if (is(cmd, "systemctl --user status web")) {
+        if (!s.c) return { error: "Arranca primero el servicio web." };
+        s.d = true;
+        return ["web.service - Servidor web Nginx", "Active: active (running)"];
+      }
+      return null;
+    },
+    done: s => s.d
+  }
+];
+
+/* ---------- estado de la partida ---------- */
+let index = 0;
+const progress  = missions.map(() => ({}));
+const logs      = missions.map(() => []);
+const completed = new Set();
+const attempted = missions.map(() => false);
+const hintIndex = missions.map(() => 0);
+const solutionOpen = missions.map(() => false);
+let score = 0;
+
+const POINTS    = 100;
+const HINT_COSTS = [15, 15, 20];
+
+let history = [], hIdx = -1, draft = "";
+
+/* ---------- render de terminal ---------- */
+function add(text, cls = "out", record = true) {
+  if (text === "" || text == null) return;
+  if (record) logs[index].push({ t: text, c: cls });
+  const out = el("output");
+  const d = document.createElement("div");
+  d.className = "line " + cls;
+  d.textContent = text;
+  out.append(d);
+  out.scrollTop = out.scrollHeight;
+}
+
+function renderLog() {
+  el("output").innerHTML = "";
+  logs[index].forEach(({ t, c }) => add(t, c, false));
+}
+
+/* ---------- shell genérica ---------- */
+const HELP = [
+  "Comandos simulados en este laboratorio:",
+  "  podman ps [-a]           lista contenedores",
+  "  podman images            lista imágenes",
+  "  podman logs <c>          muestra los logs de un contenedor",
+  "  podman inspect <c>       inspecciona un contenedor",
+  "  podman port <c>          muestra los puertos publicados",
+  "  podman start|stop|rm     gestiona contenedores",
+  "  podman run ...           crea un contenedor",
+  "  podman volume|network    volúmenes y redes",
+  "  podman login|pull|compose|quadlet|system",
+  "  systemctl --user · loginctl · pipx · grep · getenforce · curl",
+  "  clear · history · help",
+  "",
+  "Solo simula los comandos de estas incidencias; no ejecuta nada en el host.",
+  "Atajos: ↑↓ historial · Tab autocompletar · Ctrl+L limpiar · Ctrl+C cancelar"
+].join("\n");
+
+const FALLBACK_LOGS = {
+  api: ["[api] server listening on 0.0.0.0:3000", "[api] GET /health 200 3ms"],
+  frontend: ["/docker-entrypoint.sh: Configuration complete, ready to start", "nginx/1.29.1"],
+  backend: ["Starting application...", "ERROR: required environment variable DATABASE_URL is not set"],
+  db: ["PostgreSQL init process complete; ready for start up."],
+  worker: ["worker ready, waiting for jobs..."]
+};
+
+function shellFallback(cmd) {
+  if (cmd === "podman --version" || cmd === "podman version") return ["podman version 5.4.2"];
+
+  if (cmd === "podman info") return [
+    "host:",
+    "  arch: amd64",
+    "  os: linux",
+    "store:",
+    "  graphDriverName: overlay",
+    "  graphRoot: /home/alumno/.local/share/containers/storage",
+    "version:",
+    "  APIVersion: 5.4.2"
+  ];
+
+  if (cmd === "podman ps" || cmd === "podman container ls") return [
+    "CONTAINER ID  IMAGE                   STATUS       NAMES",
+    "a84d2f10      docker.io/library/nginx Up 12 min    proxy"
+  ];
+
+  if (cmd === "podman ps -a" || cmd === "podman ps --all" || cmd === "podman container ls -a") return [
+    "CONTAINER ID  IMAGE                   STATUS                     NAMES",
+    "a84d2f10      docker.io/library/nginx Up 12 minutes              proxy",
+    "c91d3a7f      docker.io/library/nginx Exited (0) 2 minutes ago     frontend",
+    "7b2e9c41      docker.io/library/node:20 Up 3 hours               api"
+  ];
+
+  if (cmd === "podman images" || cmd === "podman image ls") return [
+    "REPOSITORY                  TAG      IMAGE ID      CREATED       SIZE",
+    "docker.io/library/nginx     latest   a1b2c3d4e5    2 weeks ago   187 MB",
+    "docker.io/library/node      20       f6g7h8i9j0    3 weeks ago   1.1 GB",
+    "docker.io/library/postgres   16       k1l2m3n4o5    4 weeks ago   432 MB"
+  ];
+
+  if (cmd === "podman network ls") return [
+    "NETWORK ID    NAME      DRIVER",
+    "8f3c2a1b      podman    bridge"
+  ];
+
+  if (cmd === "podman volume ls") return [
+    "DRIVER      VOLUME NAME",
+    "local       (ninguno)"
+  ];
+
+  const logsMatch = cmd.match(/^podman logs (\S+)$/);
+  if (logsMatch) {
+    const name = logsMatch[1];
+    return FALLBACK_LOGS[name] ? FALLBACK_LOGS[name] : { error: "no such container: " + name };
+  }
+
+  const inspectMatch = cmd.match(/^podman inspect (\S+)$/);
+  if (inspectMatch) return { error: "no such object: " + inspectMatch[1] };
+
+  return null;
+}
+
+/* ---------- ejecución de comandos ---------- */
+function execute(raw) {
+  const input = raw.trim();
+  if (!input) return;
+
+  add(PROMPT + " " + input, "prompt");
+  history.push(input);
+  hIdx = -1;
+  draft = "";
+
+  attempted[index] = true;
+  renderSolution();
+
+  const cmd = norm(input);
+
+  /* --- builtins de la shell --- */
+  if (cmd === "clear" || cmd === "cls") {
+    logs[index] = [];
+    el("output").innerHTML = "";
+    return;
+  }
+  if (cmd === "history") {
+    history.forEach((h, i) => add(String(i + 1).padStart(3, " ") + "  " + h, "dim"));
+    return;
+  }
+  if (cmd === "help" || cmd === "?" || cmd === "podman --help" || cmd === "podman") {
+    add(HELP, "dim");
+    return;
+  }
+
+  /* --- 1) handler de la misión --- */
+  const mission = missions[index];
+  const state   = progress[index];
+
+  let res = mission.run(cmd, state, input);
+
+  /* --- 2) shell genérica --- */
+  if (res == null) res = shellFallback(cmd);
+
+  /* --- 3) comando desconocido --- */
+  if (res == null) {
+    add("bash: " + input.split(/\s+/)[0] + ": command not found", "err");
+    setFeedback("Ese comando no existe en la shell simulada. Escribe 'help'.", "muted");
+    return;
+  }
+
+  /* --- error lógico de la misión --- */
+  if (res.error) {
+    add("Error: " + res.error, "err");
+    setFeedback("Todavía falta un paso previo.", "muted");
+    return;
+  }
+
+  /* --- salida normal --- */
+  const lines = Array.isArray(res) ? res : res.ok;
+  const last  = lines.length - 1;
+  lines.forEach((line, i) => add(line, res.ok && i === last ? "ok" : "out"));
+
+  /* --- progreso --- */
+  if (mission.done(state)) {
+    finish();
+  } else {
+    const doneCount = mission.steps.filter((_, i) => stepDone(mission, state, i)).length;
+    setFeedback("Paso " + doneCount + "/" + mission.steps.length + ". Sigue investigando.", "green");
+    renderSteps();
+  }
+}
+
+/* ---------- UI ---------- */
+function setFeedback(text, tone) {
+  const f = el("feedback");
+  f.textContent = text;
+  f.style.color = tone === "green" ? "var(--green)" : tone === "yellow" ? "var(--yellow)" : "var(--muted)";
+}
+
+function renderHintButton() {
+  const i = hintIndex[index];
+  const button = el("hint");
+  if (i >= HINT_COSTS.length || completed.has(index)) {
+    button.textContent = "Pistas agotadas";
+    button.disabled = true;
+    return;
+  }
+  button.textContent = "Pedir pista (−" + HINT_COSTS[i] + " pts)";
+  button.disabled = false;
+}
+
+function renderSolution() {
+  const area = el("solution-area");
+  const button = el("solution-button");
+  const text = el("solution-text");
+  const visible = attempted[index] === true;
+  area.hidden = !visible;
+  text.textContent = missions[index].solution || "No hay una solución disponible para esta incidencia.";
+  text.hidden = !solutionOpen[index];
+  button.textContent = solutionOpen[index] ? "Ocultar solución" : "Ver solución";
+  button.setAttribute("aria-expanded", String(solutionOpen[index]));
+}
+
+function stepDone(m, s, i) {
+  return [s.a, s.b, s.c, s.d][i] === true;
+}
+
+function renderSteps() {
+  const m = missions[index], s = progress[index];
+  el("steps").innerHTML = "";
+  m.steps.forEach((label, i) => {
+    const d = document.createElement("div");
+    d.className = "step" + (stepDone(m, s, i) ? " done" : "");
+    d.title = label;
+    el("steps").append(d);
+  });
+}
+
+function renderMenu() {
+  el("missions").innerHTML = "";
+  missions.forEach((m, i) => {
+    const b = document.createElement("button");
+    b.className = "mission" + (i === index ? " active" : "") + (i > 0 && !completed.has(i - 1) ? " locked" : "");
+    b.innerHTML = `<span class="num ${completed.has(i) ? "done" : ""}">${completed.has(i) ? "✓" : String(i + 1).padStart(2, "0")}</span>${m.title}<small>${m.id} · ${m.level}</small>`;
+    b.disabled = i > 0 && !completed.has(i - 1);
+    b.onclick = () => { index = i; update(); };
+    el("missions").append(b);
+  });
+}
+
+function refreshMeta() {
+  el("score").textContent = score;
+  el("missioncount").textContent = completed.size + "/" + missions.length;
+  el("progress").style.width = (completed.size / missions.length * 100) + "%";
+  el("next").disabled = !completed.has(index);
+  renderHintButton();
+  renderSolution();
+  renderMenu();
+  renderSteps();
+}
+
+function finish() {
+  if (completed.has(index)) return;
+  completed.add(index);
+  score += POINTS;
+  refreshMeta();
+  setFeedback("✓ Incidencia resuelta: +" + POINTS + " puntos", "green");
+  el("modaltitle").textContent = "Incidencia resuelta";
+  el("modaltext").textContent = "Buen trabajo. Has diagnosticado el problema y aplicado una solución válida. +" + POINTS + " puntos.";
+  el("modal").style.display = "flex";
+  renderHintButton();
+}
+
+function update() {
+  const m = missions[index];
+
+  el("path").textContent = "INCIDENTES / " + String(index + 1).padStart(2, "0");
+  el("difficulty").textContent = m.level;
+  el("incident").textContent = m.id + " · " + m.tag;
+  el("title").textContent = m.title;
+  el("intro").textContent = m.intro;
+  el("context").innerHTML = m.context;
+  el("goal").innerHTML = m.goal;
+
+  if (logs[index].length === 0) {
+    el("output").innerHTML = "";
+    add(m.start);
+  } else {
+    renderLog();
+  }
+
+  refreshMeta();
+
+  setFeedback(
+    completed.has(index)
+      ? "✓ Incidencia resuelta. Puedes avanzar."
+      : "Empieza con una comprobación. Los comandos incorrectos no restan puntos.",
+    completed.has(index) ? "green" : "muted"
+  );
+}
+
+/* ---------- autocompletado ---------- */
+const COMPLETION_WORDS = [
+  "podman ps", "podman ps -a", "podman images", "podman info", "podman --version",
+  "podman logs ", "podman inspect ", "podman port ", "podman start ", "podman stop ",
+  "podman rm -f ", "podman volume ls", "podman network ls",
+  "help", "clear", "history"
+];
+const CONTAINER_NAMES = ["frontend", "backend", "api", "db", "worker", "proxy"];
+
+function complete() {
+  const value = el("cmd").value;
+
+  const m = value.match(/^(podman\s+(?:logs|inspect|port|start|stop|rm(?:\s+-f)?)\s+)(\S*)$/i);
+  if (m) {
+    const head = m[1], prefix = m[2];
+    const matches = CONTAINER_NAMES.filter(n => n.startsWith(prefix) && n !== prefix);
+    if (matches.length === 1) { el("cmd").value = head + matches[0]; return; }
+    if (matches.length > 1) { add(matches.join("   "), "dim"); return; }
+  }
+
+  const matches = COMPLETION_WORDS.filter(w => w.startsWith(value) && w !== value);
+  if (matches.length === 1) { el("cmd").value = matches[0]; return; }
+  if (matches.length > 1) {
+    let common = matches[0];
+    matches.forEach(w => { while (!w.startsWith(common)) common = common.slice(0, -1); });
+    if (common.length > value.length) { el("cmd").value = common; return; }
+    add(matches.join("   "), "dim");
+  }
+}
+
+/* ---------- eventos ---------- */
+el("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const input = el("cmd");
+  const value = input.value;
+  input.value = "";
+  execute(value);
+  input.focus();
+});
+
+el("cmd").addEventListener("keydown", e => {
+  if (e.key === "ArrowUp") {
+    if (!history.length) return;
+    e.preventDefault();
+    if (hIdx === -1) { draft = el("cmd").value; hIdx = history.length - 1; }
+    else if (hIdx > 0) hIdx--;
+    el("cmd").value = history[hIdx];
+  } else if (e.key === "ArrowDown") {
+    if (hIdx === -1) return;
+    e.preventDefault();
+    if (hIdx < history.length - 1) { hIdx++; el("cmd").value = history[hIdx]; }
+    else { hIdx = -1; el("cmd").value = draft; }
+  } else if (e.key === "Tab") {
+    e.preventDefault();
+    complete();
+  } else if (e.key.toLowerCase() === "l" && e.ctrlKey) {
+    e.preventDefault();
+    logs[index] = [];
+    el("output").innerHTML = "";
+  } else if (e.key.toLowerCase() === "c" && e.ctrlKey) {
+    e.preventDefault();
+    add(PROMPT + " " + el("cmd").value + "^C", "prompt");
+    el("cmd").value = "";
+    hIdx = -1;
+    draft = "";
+  }
+});
+
+el("hint").onclick = () => {
+  const i = hintIndex[index];
+  if (i >= HINT_COSTS.length || completed.has(index)) return;
+  score -= HINT_COSTS[i];
+  hintIndex[index]++;
+  el("score").textContent = score;
+  setFeedback("Pista " + (i + 1) + "/3: " + missions[index].hints[i], "yellow");
+  renderHintButton();
+};
+
+el("solution-button").onclick = () => {
+  if (!attempted[index]) return;
+  solutionOpen[index] = !solutionOpen[index];
+  renderSolution();
+};
+
+el("clear").onclick = () => {
+  logs[index] = [];
+  el("output").innerHTML = "";
+};
+
+el("next").onclick = () => {
+  if (index < missions.length - 1) {
+    index++;
+    update();
+    el("cmd").focus();
+  } else {
+    el("modaltitle").textContent = "¡Laboratorio completado!";
+    el("modaltext").textContent = "Has resuelto las " + missions.length + " incidencias. Puntuación final: " + score + " puntos.";
+    el("modal").style.display = "flex";
+  }
+};
+
+el("modalclose").onclick = () => {
+  el("modal").style.display = "none";
+  el("cmd").focus();
+};
+
+el("output").addEventListener("click", () => el("cmd").focus());
+
+/* ---------- arranque ---------- */
+update();
+el("cmd").focus();
+</script>
+</body>
+</html>

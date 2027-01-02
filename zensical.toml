@@ -13,7 +13,7 @@ features = [
   "content.code.annotate",
   "content.code.copy",
 ]
-font.code = "Roboto"
+font.code = "Roboto Mono"
 logo = "img/logo.svg"
 favicon = "img/logo.svg"
 custom_dir = "overrides"
